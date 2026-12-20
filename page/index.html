@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artistas Kromoss</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#16171b; --panel:#1f2127; --card:#25272e; --line:#33363f; --text:#e8e9ec; --dim:#9aa0ab; --acc:#e0a63a; --ok:#4caf7a; --err:#e05a5a; --tag:#33405a; --tile:190px; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 system-ui, Segoe UI, sans-serif; }
+  header { position:sticky; top:0; z-index:10; background:var(--panel); border-bottom:1px solid var(--line); padding:10px 16px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0 12px 0 0; white-space:nowrap; }
+  h1 span { color:var(--acc); }
+  input[type=search], select, input[type=number], input[type=text], textarea { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; }
+  input[type=search] { width:240px; }
+  button { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 12px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--acc); color:#1a1a1a; border-color:var(--acc); font-weight:600; }
+  button.danger { background:var(--err); border-color:var(--err); color:#fff; font-weight:600; }
+  .stats { color:var(--dim); font-size:13px; margin-top:6px; }
+  .stats b { color:var(--text); }
+  .bar { height:4px; background:var(--line); border-radius:2px; margin-top:6px; overflow:hidden; display:none; }
+  .bar > div { height:100%; background:var(--acc); width:0; transition:width .4s; }
+  main { padding:14px 16px 60px; }
+  #grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(var(--tile), 1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; position:relative; }
+  .card.fav { border-color:var(--acc); }
+  .thumb { aspect-ratio:2/3; background:#1b1c21; display:flex; align-items:center; justify-content:center; position:relative; cursor:zoom-in; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .ph { color:#555b66; font-size:12px; text-align:center; padding:8px; }
+  .thumb .ph b { display:block; font-size:34px; color:#3d414b; margin-bottom:4px; }
+  .badge { position:absolute; left:6px; top:6px; font-size:11px; padding:2px 7px; border-radius:10px; background:rgba(0,0,0,.7); }
+  .badge.q { color:var(--acc); } .badge.run { background:var(--acc); color:#1a1a1a; } .badge.err { background:var(--err); }
+  .exn { position:absolute; left:6px; bottom:6px; font-size:11px; padding:2px 7px; border-radius:10px; background:rgba(0,0,0,.7); color:#ddd; }
+  .tools { position:absolute; right:6px; top:6px; display:flex; gap:4px; }
+  .tools button { padding:3px 7px; font-size:13px; background:rgba(0,0,0,.72); border-color:transparent; opacity:0; transition:opacity .15s; }
+  .card:hover .tools button, .tools .favb.on { opacity:1; }
+  .tools .favb.on { color:var(--acc); }
+  .tools .favb { order:9; } /* la estrella siempre a la derecha, no flotando entre botones ocultos */
+  #lb { position:relative; }
+  .lbx { position:absolute; top:8px; right:10px; z-index:5; width:32px; height:32px; padding:0; font-size:20px; line-height:1;
+         border-radius:50%; background:rgba(0,0,0,.55); border:1px solid var(--line); color:var(--text); cursor:pointer; }
+  .lbx:hover { background:#a33; border-color:#a33; color:#fff; }
+  #lbName { padding-right:40px; }
+  .meta { padding:6px 8px 8px; }
+  .name { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:copy; }
+  .sub { display:flex; justify-content:space-between; align-items:center; color:var(--dim); font-size:12px; margin-top:2px; gap:4px; }
+  .gen { padding:2px 8px; font-size:12px; }
+  .tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+  .chip { background:var(--tag); color:#cfd8ea; font-size:11px; padding:1px 7px; border-radius:9px; cursor:pointer; white-space:nowrap; }
+  .chip:hover { filter:brightness(1.25); }
+  .chip.on { background:var(--acc); color:#1a1a1a; }
+  .chip .x { margin-left:4px; opacity:.7; }
+  #tagbar { margin-top:6px; display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+  #tagbar:empty { display:none; }
+  #more { height:40px; }
+  .empty { color:var(--dim); padding:40px; text-align:center; }
+  dialog { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:18px; max-width:94vw; }
+  dialog::backdrop { background:rgba(0,0,0,.75); }
+  #lb { width:min(1100px, 94vw); }
+  .lbwrap { display:grid; grid-template-columns:minmax(0, 1fr) 300px; gap:16px; }
+  .lbmain { display:flex; align-items:center; justify-content:center; background:#111216; border-radius:8px; min-height:60vh; position:relative; }
+  .lbmain img { max-height:74vh; max-width:100%; display:block; border-radius:6px; }
+  .lbmain .ph { color:var(--dim); }
+  .nav { position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,.55); border:none; font-size:22px; padding:8px 12px; }
+  .nav.l { left:6px; } .nav.r { right:6px; }
+  .side h2 { margin:0 0 2px; font-size:18px; word-break:break-word; }
+  .side .sect { margin-top:14px; }
+  .side .sect > b { display:block; font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+  .strip { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; max-height:300px; overflow:auto; }
+  .strip .ex { aspect-ratio:2/3; border-radius:5px; overflow:hidden; cursor:pointer; border:2px solid transparent; background:#111; position:relative; }
+  .strip .ex.sel { border-color:var(--acc); }
+  .strip .ex img { width:100%; height:100%; object-fit:cover; display:block; }
+  .strip .ex.wait { display:flex; align-items:center; justify-content:center; color:var(--acc); font-size:11px; cursor:default; }
+  .side .btns { display:flex; flex-wrap:wrap; gap:6px; }
+  .side .btns button { font-size:13px; padding:5px 9px; }
+  .tagedit { display:flex; gap:6px; margin-top:6px; }
+  .tagedit input { flex:1; }
+  .form { display:grid; grid-template-columns:160px 1fr; gap:8px 12px; align-items:center; min-width:640px; }
+  .form textarea { width:100%; min-height:80px; }
+  .form textarea#s_example_prompts { min-height:150px; }
+  .form label { color:var(--dim); }
+  .hint { color:var(--dim); font-size:12px; }
+  .top { display:grid; grid-template-columns:auto minmax(260px, 560px) auto; gap:14px; align-items:center; }
+  .top .right { justify-self:end; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .sbox { position:relative; display:flex; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:0 6px 0 10px; }
+  .sbox:focus-within { border-color:#4a8bd6; }
+  .sbox input { flex:1; background:transparent; border:none; outline:none; padding:8px 6px; color:var(--text); font:inherit; width:100%; }
+  .kbd { font-size:11px; color:var(--dim); border:1px solid var(--line); border-radius:4px; padding:0 5px; margin-right:6px; white-space:nowrap; }
+  .ibtn { background:transparent; border:none; padding:6px 7px; border-radius:6px; position:relative; font-size:15px; line-height:1; }
+  .ibtn:hover, .ibtn.open { background:#2f323b; }
+  .ibtn.active { background:#2b6fc0; color:#fff; }
+  .dot { position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; background:#5aa9ff; display:none; }
+  .ibtn.active .dot { display:block; background:#fff; }
+  .pop { position:absolute; top:calc(100% + 8px); right:0; width:440px; max-height:78vh; overflow:auto; background:#2a2c33; border:1px solid var(--line); border-radius:10px; padding:16px; z-index:30; box-shadow:0 12px 40px #000a; display:none; }
+  .pop.show { display:block; }
+  .pop h3 { margin:0 0 12px; font-size:17px; display:flex; justify-content:space-between; align-items:center; }
+  .pop h4 { margin:14px 0 8px; font-size:13px; display:flex; justify-content:space-between; align-items:center; }
+  .pop hr { border:none; border-top:1px solid var(--line); margin:12px 0; }
+  .pchips { display:flex; flex-wrap:wrap; gap:6px; }
+  .pchip { background:#33363f; border:1px solid #3d414b; color:var(--text); border-radius:6px; padding:4px 9px; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  .pchip .n { background:#454a56; border-radius:8px; padding:0 6px; font-size:11px; }
+  .pchip.on { background:#2b6fc0; border-color:#2b6fc0; color:#fff; }
+  .pchip.on .n { background:#ffffff33; }
+  .pchip.dash { border-style:dashed; font-style:italic; color:var(--dim); }
+  .pchip.dash.on { color:#fff; font-style:normal; }
+  .pchip .del { opacity:.6; } .pchip .del:hover { opacity:1; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:5px; overflow:hidden; }
+  .seg button { border:none; border-radius:0; padding:2px 8px; font-size:11px; background:#33363f; }
+  .seg button.on { background:#2b6fc0; color:#fff; }
+  .pop .tsearch { width:100%; margin-bottom:8px; }
+  .pop .clear { width:100%; margin-top:14px; }
+  .opt { display:flex; align-items:center; gap:8px; margin:6px 0; cursor:pointer; }
+  #active { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  #active:empty { display:none; }
+  #active .pchip { font-size:12px; padding:2px 8px; }
+  .row2 { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+  .sugg { margin-top:8px; background:#24262c; border:1px solid var(--line); border-radius:8px; padding:8px; }
+  .sugg-h { font-size:12px; font-weight:600; margin-bottom:6px; display:flex; justify-content:space-between; }
+  #lbSugg .pchip { font-size:12px; padding:3px 8px; color:#7fb6ff; border-color:#2f4f78; background:transparent; }
+  #lbSugg .pchip.on { background:#2b6fc0; color:#fff; border-color:#2b6fc0; }
+  #lbStrip .ex { position:relative; }
+  #lbStrip .ex .xdel { position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; background:#000b; color:#fff; font-size:12px; line-height:22px; text-align:center; display:none; cursor:pointer; }
+  #lbStrip .ex:hover .xdel { display:block; }
+  #lbStrip .ex .xdel:hover { background:#c0392b; }
+  @media (hover: none) { .tools button { opacity:1 !important; } }
+  @media (max-width: 760px) {
+    .top { grid-template-columns: 1fr; }
+    .top .right { justify-self:stretch; justify-content:flex-start; }
+    .pop { position:fixed; top:64px; left:8px; right:8px; width:auto; max-height:calc(100vh - 80px); }
+  }
+  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#000d; padding:8px 16px; border-radius:6px; display:none; z-index:100; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>🎨 Artistas <span>Kromoss</span></h1>
+    <div class="sbox" id="sbox">
+      <span>🔍</span>
+      <input type="search" id="q" placeholder="Buscar" autocomplete="off">
+      <span class="kbd">Ctrl F</span>
+      <button class="ibtn" id="soptBtn" title="Opciones de búsqueda">⚙</button>
+      <button class="ibtn" id="filtBtn" title="Filtrar artistas">⏷<span class="dot"></span></button>
+      <div class="pop" id="soptPop">
+        <h3>Opciones de búsqueda <button class="ibtn" data-close="soptPop">✕</button></h3>
+        <label class="opt"><input type="checkbox" id="inName" checked> Buscar en el nombre</label>
+        <label class="opt"><input type="checkbox" id="inTags" checked> Buscar en las categorías</label>
+        <label class="opt"><input type="checkbox" id="exact"> Coincidencia exacta</label>
+      </div>
+      <div class="pop" id="filtPop">
+        <h3>Filtrar artistas <button class="ibtn" data-close="filtPop">✕</button></h3>
+        <h4>Preajustes</h4>
+        <div class="pchips" id="fPresets"></div>
+        <hr>
+        <h4>Estado</h4>
+        <div class="pchips" id="fStatus"></div>
+        <h4>Categorías <span class="seg" id="tagMode"><button data-m="any" class="on">Cualquiera</button><button data-m="all">Todas</button></span></h4>
+        <input type="text" class="tsearch" id="fTagQ" placeholder="Buscar categorías…">
+        <div class="pchips" id="fTags"></div>
+        <h4>Popularidad <span class="hint">imágenes de entrenamiento</span></h4>
+        <div class="pchips" id="fPop"></div>
+        <button class="clear" id="fClear">Limpiar todos los filtros</button>
+        <div class="hint" id="azarInfo" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="right">
+      <button id="randBtn" title="Abrir un artista al azar (de lo que se ve)">🎲 Al azar</button>
+      <button id="pendBtn" class="primary">⚡ Generar pendientes</button>
+      <button id="updBtn">⟳ Actualizar lista</button>
+      <button id="setBtn">⚙ Ajustes</button>
+    </div>
+  </div>
+  <div class="row2">
+    <select id="sort">
+      <option value="pop">Más populares</option>
+      <option value="az">A → Z</option>
+      <option value="recent">Generados recientes</option>
+      <option value="random">🎲 Al azar</option>
+    </select>
+    <button id="shuffleBtn" title="Volver a mezclar" style="display:none">🔀 Mezclar</button>
+    <label class="hint">Tamaño <input type="range" id="size" min="120" max="340" value="190"></label>
+    <div class="stats" id="stats" style="margin:0">Cargando…</div>
+  </div>
+  <div id="active"></div>
+  <div class="bar" id="bar"><div></div></div>
+</header>
+<main>
+  <div id="grid"></div>
+  <div id="more"></div>
+</main>
+
+<dialog id="lb">
+  <button class="lbx" id="lbX" title="Cerrar (Esc)">×</button>
+  <div class="lbwrap">
+    <div class="lbmain">
+      <button class="nav l" id="lbPrev" title="Anterior (←)">‹</button>
+      <img id="lbImg" alt="">
+      <div class="ph" id="lbPh">Sin imagen todavía</div>
+      <button class="nav r" id="lbNext" title="Siguiente (→)">›</button>
+    </div>
+    <div class="side">
+      <h2 id="lbName"></h2>
+      <div class="hint" id="lbCount"></div>
+      <div class="sect btns">
+        <button id="lbCopy">📋 Copiar</button>
+        <button id="lbSend" title="Enviar al nodo 🎨 Artistas Kromoss (portadas) del flujo abierto">➜ Enviar al flujo</button>
+        <button id="lbFav">★ Favorito</button>
+        <button id="lbGen">⚡ Portada</button>
+        <button id="lbRand">🎲 Otro al azar</button>
+      </div>
+      <div class="sect">
+        <b>Categorías</b>
+        <div class="tags" id="lbTags"></div>
+        <div class="tagedit"><input type="text" id="lbTagIn" list="tagList" placeholder="furry, anime, realista…"><button id="lbTagAdd">＋</button></div>
+        <datalist id="tagList"></datalist>
+        <div class="sugg"><div class="sugg-h">Sugeridas <span class="hint">clic para poner o quitar</span></div><div class="pchips" id="lbSugg"></div></div>
+      </div>
+      <div class="sect">
+        <b>Ejemplos <span id="lbExN"></span></b>
+        <div class="strip" id="lbStrip"></div>
+        <div class="btns" style="margin-top:8px">
+          <button id="lbExGen">➕ Generar ejemplos</button>
+          <button id="lbCustomBtn" title="Escribe tu propio prompt; el artista se aplica solo">✏️ Prompt propio</button>
+          <button id="lbExCover" disabled>🖼 Usar de portada</button>
+          <button id="lbExDel" title="Borra el ejemplo elegido (Supr)">🗑 Borrar</button>
+        </div>
+        <div id="lbCustom" style="display:none;margin-top:8px">
+          <textarea id="lbCustomTxt" rows="4" style="width:100%;box-sizing:border-box" placeholder="Describe la imagen. No hace falta poner el artista: se aplica @artista solo."></textarea>
+          <div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap">
+            <span class="hint" id="lbCustomFor"></span>
+            <label class="hint" style="margin-left:auto">Cantidad <input type="number" id="lbCustomN" min="1" max="20" value="1" style="width:52px"></label>
+            <button id="lbCustomGo" class="primary">⚡ Generar</button>
+          </div>
+        </div>
+      </div>
+      <div class="sect" style="text-align:right"><button id="lbClose">Cerrar</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="setDlg">
+  <h3 style="margin-top:0">Ajustes de generación</h3>
+  <div class="form">
+    <label>Prompts<br><span class="hint">uno por línea · portada y ejemplos toman uno al azar</span></label><textarea id="s_example_prompts"></textarea>
+    <label>Ejemplos por clic</label><input type="number" id="s_examples_per_click" min="1" max="20">
+    <label>Negativo</label><input type="text" id="s_negative">
+    <label>Modelo (UNET)</label><select id="s_unet"></select>
+    <label>Turbo LoRA</label><select id="s_turbo"></select>
+    <label>Fuerza turbo</label><input type="number" id="s_turbo_strength" step="0.05">
+    <label>Text encoder</label><select id="s_clip"></select>
+    <label>VAE</label><select id="s_vae"></select>
+    <label>Pasos / CFG</label><div class="row"><input type="number" id="s_steps" style="width:90px"> <input type="number" id="s_cfg" step="0.1" style="width:90px"></div>
+    <label>Ancho × alto</label><div class="row"><input type="number" id="s_width" step="16" style="width:90px"> × <input type="number" id="s_height" step="16" style="width:90px"></div>
+    <label>Fuerza embedding</label><input type="number" id="s_strength" step="0.05">
+    <label>Máx. en cola</label><input type="number" id="s_max_in_queue" min="1" max="50">
+    <label>Idioma</label><select id="s_lang"><option value="">Auto (ComfyUI)</option><option value="en">English</option><option value="es">Español</option></select>
+  </div>
+  <p class="hint">La portada y los ejemplos toman prompts al azar de la lista (la portada, solo los que tienen un personaje), con seed al azar.</p>
+  <div class="row" style="justify-content:flex-end"><button id="setCancel">Cancelar</button><button class="primary" id="setSave">Guardar</button></div>
+</dialog>
+
+<dialog id="updDlg">
+  <h3 style="margin-top:0">Actualizar lista de artistas</h3>
+  <div id="updInfo" class="hint">Consultando Hugging Face…</div>
+  <div class="bar" id="updBar" style="display:block"><div></div></div>
+  <p class="hint">Baja la última tabla de lodestones/kromoss-artist-embeddings y guarda una copia .bak de la actual. Las miniaturas, ejemplos y categorías se conservan.</p>
+  <div class="row" style="justify-content:flex-end"><button id="updClose">Cerrar</button><button class="primary" id="updGo">Bajar actualización</button></div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+// ---------- idioma / language (es · en) ----------
+const EN = {
+"Buscar": "Search",
+"Opciones de búsqueda": "Search options",
+"Filtrar artistas": "Filter artists",
+"Buscar en el nombre": "Search in the name",
+"Buscar en las categorías": "Search in the categories",
+"Coincidencia exacta": "Exact match",
+"Preajustes": "Presets",
+"Estado": "Status",
+"Categorías": "Categories",
+"Cualquiera": "Any",
+"Todas": "All",
+"Buscar categorías…": "Search categories…",
+"Popularidad": "Popularity",
+"imágenes de entrenamiento": "training images",
+"Limpiar todos los filtros": "Clear all filters",
+"Abrir un artista al azar (de lo que se ve)": "Open a random artist (from what is shown)",
+"🎲 Al azar": "🎲 Random",
+"⚡ Generar pendientes": "⚡ Generate missing",
+"⟳ Actualizar lista": "⟳ Update list",
+"⚙ Ajustes": "⚙ Settings",
+"Más populares": "Most popular",
+"Generados recientes": "Recently generated",
+"Volver a mezclar": "Shuffle again",
+"🔀 Mezclar": "🔀 Shuffle",
+"Tamaño": "Size",
+"Cargando…": "Loading…",
+"Cerrar (Esc)": "Close (Esc)",
+"Anterior (←)": "Previous (←)",
+"Sin imagen todavía": "No image yet",
+"Siguiente (→)": "Next (→)",
+"📋 Copiar": "📋 Copy",
+"Enviar al nodo 🎨 Artistas Kromoss (portadas) del flujo abierto": "Send to the 🎨 Kromoss Artists (covers) node of the open workflow",
+"➜ Enviar al flujo": "➜ Send to workflow",
+"★ Favorito": "★ Favorite",
+"⚡ Portada": "⚡ Cover",
+"🎲 Otro al azar": "🎲 Another random",
+"furry, anime, realista…": "furry, anime, realistic…",
+"Sugeridas": "Suggested",
+"clic para poner o quitar": "click to add or remove",
+"Ejemplos": "Examples",
+"➕ Generar ejemplos": "➕ Generate examples",
+"Escribe tu propio prompt; el artista se aplica solo": "Write your own prompt; the artist is applied automatically",
+"✏️ Prompt propio": "✏️ Own prompt",
+"🖼 Usar de portada": "🖼 Use as cover",
+"Borra el ejemplo elegido (Supr)": "Delete the selected example (Del)",
+"🗑 Borrar": "🗑 Delete",
+"Describe la imagen. No hace falta poner el artista: se aplica @artista solo.": "Describe the image. No need to write the artist: @artist is applied automatically.",
+"Cantidad": "Count",
+"⚡ Generar": "⚡ Generate",
+"Cerrar": "Close",
+"Ajustes de generación": "Generation settings",
+"uno por línea · portada y ejemplos toman uno al azar": "one per line · cover and examples take one at random",
+"Ejemplos por clic": "Examples per click",
+"Negativo": "Negative",
+"Modelo (UNET)": "Model (UNET)",
+"Fuerza turbo": "Turbo strength",
+"Pasos / CFG": "Steps / CFG",
+"Ancho × alto": "Width × height",
+"Fuerza embedding": "Embedding strength",
+"Máx. en cola": "Max in queue",
+"Idioma": "Language",
+"La portada y los ejemplos toman prompts al azar de la lista (la portada, solo los que tienen un personaje), con seed al azar.": "Cover and examples take random prompts from the list (the cover only those with a character), with a random seed.",
+"Cancelar": "Cancel",
+"Guardar": "Save",
+"Actualizar lista de artistas": "Update artist list",
+"Consultando Hugging Face…": "Checking Hugging Face…",
+"Baja la última tabla de lodestones/kromoss-artist-embeddings y guarda una copia .bak de la actual. Las miniaturas, ejemplos y categorías se conservan.": "Downloads the latest table from lodestones/kromoss-artist-embeddings and keeps a .bak copy of the current one. Covers, examples and categories are kept.",
+"Bajar actualización": "Download update",
+"Con portada": "With cover",
+"Sin portada": "Without cover",
+"Con ejemplos": "With examples",
+"★ Favoritos": "★ Favorites",
+"menos de 50": "under 50",
+"Sin categoría": "Uncategorized",
+"Agrega categorías desde la vista de cada artista.": "Add categories from each artist's view.",
+"＋ Añadir": "＋ Add",
+"Limpiar todo": "Clear all",
+"Primero elige algún filtro": "Pick a filter first",
+"Nombre del preajuste:": "Preset name:",
+"Preajuste: {n}": "Preset: {n}",
+"<b>{a}</b> artistas · <b>{w}</b> con portada · <b>{wo}</b> sin portada · <b>{e}</b> ejemplos · <b>{f}</b> favoritos": "<b>{a}</b> artists · <b>{w}</b> with cover · <b>{wo}</b> without cover · <b>{e}</b> examples · <b>{f}</b> favorites",
+"tabla {c}/{t} tandas (meta {g})": "table {c}/{t} batches (goal {g})",
+"<b>{n}</b> en cola": "<b>{n}</b> queued",
+"pendientes: <b>{d}</b>/{t}": "missing: <b>{d}</b>/{t}",
+"mostrando <b>{n}</b>": "showing <b>{n}</b>",
+"🎲 El nodo en \"al azar\" elige entre estos {n} artistas.": "🎲 The node in \"random\" mode picks among these {n} artists.",
+"Nada por aquí.": "Nothing here.",
+"en cola": "queued",
+"generando…": "generating…",
+"+{n} ejemplos en cola": "+{n} examples queued",
+"sin imagen": "no image",
+"+{n} ejemplos": "+{n} examples",
+"Favorito": "Favorite",
+"Copiar @nombre": "Copy @name",
+"Clic para copiar": "Click to copy",
+"Regenerar": "Regenerate",
+"Generar": "Generate",
+"Copiado {t}": "Copied {t}",
+"Copia el nombre:": "Copy the name:",
+"@{n} enviado a ComfyUI (al nodo 🎨 Artistas Kromoss (portadas))": "@{n} sent to ComfyUI (to the 🎨 Kromoss Artists (covers) node)",
+"No se pudo enviar: ": "Could not send: ",
+"{n} imágenes de entrenamiento": "{n} training images",
+"★ Quitar favorito": "★ Remove favorite",
+"☆ Favorito": "☆ Favorite",
+"⚡ Regenerar portada": "⚡ Regenerate cover",
+"⚡ Generar portada": "⚡ Generate cover",
+"Sin categorías": "No categories",
+"Portada": "Cover",
+"Borrar este ejemplo": "Delete this example",
+"en cola…": "queued…",
+"con @": "with @",
+"Error al encolar: ": "Could not queue: ",
+"Escribe un prompt": "Write a prompt",
+"Portada cambiada": "Cover changed",
+"¿Borrar este ejemplo? Se borra del disco y no se puede deshacer.": "Delete this example? It is deleted from disk and cannot be undone.",
+"Ejemplo borrado": "Example deleted",
+"No hay prompts en Ajustes": "There are no prompts in Settings",
+"No hay prompts de ejemplo en Ajustes": "There are no example prompts in Settings",
+"falló o se canceló": "failed or was cancelled",
+"Ejemplo de @{n} falló: ": "Example for @{n} failed: ",
+"No hay pendientes en esta vista": "Nothing missing in this view",
+"■ Detener": "■ Stop",
+"Generando {n} portadas pendientes (según el filtro actual)": "Generating {n} missing covers (current filter)",
+"Detenido. Lo que ya está en cola termina.": "Stopped. What is already queued will finish.",
+"Pendientes terminados": "Missing covers done",
+"(sin turbo)": "(no turbo)",
+"Ajustes guardados": "Settings saved",
+"No pude consultar: ": "Could not check: ",
+"Tienes <b>{l}</b> artistas. En Hugging Face hay <b>{r}</b> de {g} planeados ({p}% · {c}/{t} tandas · {mb} MB · {u}).": "You have <b>{l}</b> artists. Hugging Face has <b>{r}</b> of {g} planned ({p}% · {c}/{t} batches · {mb} MB · {u}).",
+"+{n} artistas nuevos.": "+{n} new artists.",
+"Ya estás al día.": "You are up to date.",
+"No encuentro @{n}": "@{n} not found",
+"No tienes la tabla de artistas de Kromoss ({f}).": "You don't have the Kromoss artist table ({f}).",
+"⬇ Bajarla de Hugging Face": "⬇ Download it from Hugging Face",
+"Bajando tabla…": "Downloading table…",
+"elige tus modelos en ⚙ Ajustes (no encuentro: {m})": "choose your models in ⚙ Settings (not found: {m})",
+"Empezando…": "Starting…",
+"Listo: {a} → {b} artistas": "Done: {a} → {b} artists"
+};
+let LANG = "es";
+function T(s, v) { let r = (LANG === "en" && EN[s]) || s; if (v) r = r.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? "")); return r; }
+async function initLang() {
+  let l = localStorage.getItem("kromoss_lang") || "";
+  if (!l) { try { const r = await fetch("api/settings/Comfy.Locale"); if (r.ok) l = String((await r.json()) || ""); } catch {} }
+  if (!l) l = navigator.language || "en";
+  LANG = l.toLowerCase().startsWith("es") ? "es" : "en";
+  document.documentElement.lang = LANG;
+  if (LANG !== "en") return;
+  document.title = "Kromoss Artists";
+  document.querySelector("h1").innerHTML = "🎨 Kromoss <span>Artists</span>";
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    if (n.parentElement.closest("script,style")) continue;
+    const k = n.nodeValue.trim(); if (k && EN[k]) n.nodeValue = n.nodeValue.replace(k, EN[k]);
+  }
+  for (const el of document.querySelectorAll("[title],[placeholder]"))
+    for (const at of ["title", "placeholder"]) { const v = el.getAttribute(at); if (v && EN[v]) el.setAttribute(at, EN[v]); }
+}
+function updMsg(u) {
+  if (u.state === "done") return T("Listo: {a} → {b} artistas", { a: u.old ?? "?", b: u.new ?? "?" });
+  if (u.state === "error") return "Error: " + u.msg;
+  return u.msg === "starting" ? T("Empezando…") : T("Bajando tabla…");
+}
+
+const $ = (id) => document.getElementById(id);
+const S = { artists: [], favs: new Set(), tags: {}, settings: {}, meta: {}, view: [], shown: 0,
+            inflight: new Map(),   // prompt_id -> {name, kind: 'cover'|'ex'}
+            state: new Map(),      // name -> 'q' | 'run' | 'err'   (portada)
+            exWait: new Map(),     // name -> ejemplos en cola
+            errMsg: new Map(), pending: false, done: 0, target: 0, launching: 0,
+            rnd: new Map(), exIdx: 0, presets: [] };
+const F = { status: new Set(), tags: new Set(), tagMode: "any", untagged: false, pop: new Set() };
+const POP = [["p200", "200+", c => c >= 200], ["p100", "100–199", c => c >= 100 && c < 200], ["p50", "50–99", c => c >= 50 && c < 100], ["p0", "menos de 50", c => c < 50]];
+const STATUS = [["with", "Con portada"], ["without", "Sin portada"], ["ex", "Con ejemplos"], ["fav", "★ Favoritos"]];
+const PAGE = 120;
+const clientId = "kromoss_artistas_" + Math.random().toString(36).slice(2);
+
+function toast(t) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = "none", 2400); }
+async function api(path, opt) { const r = await fetch(path, opt); if (!r.ok) throw new Error((await r.text()) || r.status); return r.json(); }
+const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+const tagsOf = (n) => S.tags[n] || [];
+
+async function load() {
+  const d = await fetch("artistas/api/artists").then(r => r.json());
+  if (d.error === "no_table") {
+    $("stats").innerHTML = T("No tienes la tabla de artistas de Kromoss ({f}).", { f: esc(d.file) }) +
+      ` <button class="primary" id="getTable">${T("⬇ Bajarla de Hugging Face")}</button>`;
+    $("getTable").onclick = () => $("updBtn").click();
+    return;
+  }
+  if (d.error) { $("stats").textContent = d.error; return; }
+  S.meta = d.meta; S.settings = d.settings; S.missing = d.missing || []; S.favs = new Set(d.favorites); S.tags = d.tags || {}; S.presets = d.presets || [];
+  S.artists = d.artists.map(([n, c, s, t, e]) => ({ n, c, s, t, e }));
+  S.byName = new Map(S.artists.map(a => [a.n, a]));
+  reshuffle(); renderTagbar(); refresh();
+}
+
+function allTags() {
+  const m = new Map();
+  for (const n in S.tags) for (const t of S.tags[n]) m.set(t, (m.get(t) || 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+function renderTagbar() { renderFilters(); }
+
+function countBy(pred) { let n = 0; for (const a of S.artists) if (pred(a)) n++; return n; }
+function renderFilters() {
+  const tags = allTags();
+  for (const t of [...F.tags]) if (!tags.some(([x]) => x === t)) F.tags.delete(t);
+  // estado
+  const sc = { with: a => a.t, without: a => !a.t, ex: a => a.e > 0, fav: a => S.favs.has(a.n) };
+  $("fStatus").innerHTML = STATUS.map(([k, lab]) => `<span class="pchip ${F.status.has(k) ? "on" : ""}" data-s="${k}">${T(lab)} <span class="n">${countBy(sc[k]).toLocaleString()}</span></span>`).join("");
+  // categorias
+  const tq = $("fTagQ").value.trim().toLowerCase();
+  $("fTags").innerHTML = tags.filter(([t]) => !tq || t.includes(tq)).map(([t, c]) =>
+    `<span class="pchip ${F.tags.has(t) ? "on" : ""}" data-t="${esc(t)}">${esc(t)} <span class="n">${c}</span></span>`).join("") +
+    `<span class="pchip dash ${F.untagged ? "on" : ""}" data-u="1">${T("Sin categoría")}</span>` +
+    (tags.length ? "" : ` <span class="hint">${T("Agrega categorías desde la vista de cada artista.")}</span>`);
+  $("tagMode").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === F.tagMode));
+  // popularidad
+  $("fPop").innerHTML = POP.map(([k, lab, fn]) => `<span class="pchip ${F.pop.has(k) ? "on" : ""}" data-p="${k}">${T(lab)} <span class="n">${countBy(a => fn(a.c)).toLocaleString()}</span></span>`).join("");
+  // preajustes
+  $("fPresets").innerHTML = S.presets.map((p, i) => `<span class="pchip" data-pi="${i}">${esc(p.name)} <span class="del" data-pd="${i}">✕</span></span>`).join("") +
+    `<span class="pchip" id="presetAdd" style="border-color:#4a8bd6;color:#9cc8ff">${T("＋ Añadir")}</span>`;
+  $("tagList").innerHTML = tags.map(([t]) => `<option value="${esc(t)}">`).join("");
+  // filtros activos
+  const act = [];
+  for (const k of F.status) act.push(`<span class="pchip on" data-rs="${k}">${T(STATUS.find(x => x[0] === k)[1])} ✕</span>`);
+  for (const t of F.tags) act.push(`<span class="pchip on" data-rt="${esc(t)}">${esc(t)} ✕</span>`);
+  if (F.untagged) act.push(`<span class="pchip on" data-ru="1">${T("Sin categoría")} ✕</span>`);
+  for (const k of F.pop) act.push(`<span class="pchip on" data-rp="${k}">${T(POP.find(x => x[0] === k)[1])} imgs ✕</span>`);
+  if (act.length > 1) act.push(`<span class="pchip" data-rall="1">${T("Limpiar todo")}</span>`);
+  $("active").innerHTML = act.join("");
+  $("filtBtn").classList.toggle("active", act.length > 0);
+}
+const filterActive = () => F.status.size || F.tags.size || F.untagged || F.pop.size;
+
+$("filtPop").addEventListener("click", async (e) => {
+  const c = e.target.closest(".pchip, .seg button"); if (!c) return;
+  if (c.dataset.s) { const k = c.dataset.s; if (F.status.has(k)) F.status.delete(k); else { F.status.add(k); if (k === "with") F.status.delete("without"); if (k === "without") { F.status.delete("with"); F.status.delete("ex"); } if (k === "ex") F.status.delete("without"); } }
+  else if (c.dataset.t) { const t = c.dataset.t; F.tags.has(t) ? F.tags.delete(t) : F.tags.add(t); F.untagged = false; }
+  else if (c.dataset.u) { F.untagged = !F.untagged; if (F.untagged) F.tags.clear(); }
+  else if (c.dataset.p) { const k = c.dataset.p; F.pop.has(k) ? F.pop.delete(k) : F.pop.add(k); }
+  else if (c.dataset.m) { F.tagMode = c.dataset.m; }
+  else if (e.target.dataset.pd !== undefined) { S.presets.splice(Number(e.target.dataset.pd), 1); await savePresets(); }
+  else if (c.dataset.pi !== undefined) { applyPreset(S.presets[Number(c.dataset.pi)]); }
+  else if (c.id === "presetAdd") {
+    if (!filterActive() && !$("q").value.trim()) { toast(T("Primero elige algún filtro")); return; }
+    const name = prompt(T("Nombre del preajuste:")); if (!name) return;
+    S.presets.push({ name, q: $("q").value, status: [...F.status], tags: [...F.tags], tagMode: F.tagMode, untagged: F.untagged, pop: [...F.pop], sort: $("sort").value });
+    await savePresets();
+  } else return;
+  renderFilters(); refresh();
+});
+$("active").addEventListener("click", (e) => {
+  const c = e.target.closest(".pchip"); if (!c) return;
+  if (c.dataset.rs) F.status.delete(c.dataset.rs);
+  else if (c.dataset.rt) F.tags.delete(c.dataset.rt);
+  else if (c.dataset.ru) F.untagged = false;
+  else if (c.dataset.rp) F.pop.delete(c.dataset.rp);
+  else if (c.dataset.rall) clearFilters(false);
+  renderFilters(); refresh();
+});
+function clearFilters(alsoQuery) { F.status.clear(); F.tags.clear(); F.untagged = false; F.pop.clear(); F.tagMode = "any"; if (alsoQuery) $("q").value = ""; }
+$("fClear").onclick = () => { clearFilters(true); renderFilters(); refresh(); };
+$("fTagQ").addEventListener("input", renderFilters);
+async function savePresets() { const r = await post("artistas/api/presets", { presets: S.presets }); S.presets = r.presets; }
+function applyPreset(p) {
+  clearFilters(true);
+  $("q").value = p.q || ""; (p.status || []).forEach(x => F.status.add(x)); (p.tags || []).forEach(x => F.tags.add(x));
+  F.tagMode = p.tagMode || "any"; F.untagged = !!p.untagged; (p.pop || []).forEach(x => F.pop.add(x));
+  if (p.sort) $("sort").value = p.sort;
+  toast(T("Preajuste: {n}", { n: p.name }));
+}
+// popovers (los clics dentro del panel no lo cierran aunque se redibuje)
+$("filtPop").addEventListener("click", (e) => e.stopPropagation());
+$("soptPop").addEventListener("click", (e) => e.stopPropagation());
+function togglePop(id, btn) {
+  const el = $(id), show = !el.classList.contains("show");
+  document.querySelectorAll(".pop.show").forEach(x => x.classList.remove("show"));
+  document.querySelectorAll(".ibtn.open").forEach(x => x.classList.remove("open"));
+  if (show) { el.classList.add("show"); btn.classList.add("open"); if (id === "filtPop") renderFilters(); }
+}
+$("filtBtn").onclick = (e) => { e.stopPropagation(); togglePop("filtPop", $("filtBtn")); };
+$("soptBtn").onclick = (e) => { e.stopPropagation(); togglePop("soptPop", $("soptBtn")); };
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => { $(b.dataset.close).classList.remove("show"); document.querySelectorAll(".ibtn.open").forEach(x => x.classList.remove("open")); });
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".pop") && !e.target.closest(".ibtn")) { document.querySelectorAll(".pop.show").forEach(x => x.classList.remove("show")); document.querySelectorAll(".ibtn.open").forEach(x => x.classList.remove("open")); }
+});
+["inName", "inTags", "exact"].forEach(id => $(id).onchange = refresh);
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && !$("lb").open) { e.preventDefault(); $("q").focus(); $("q").select(); }
+  if (e.key === "Escape") document.querySelectorAll(".pop.show").forEach(x => x.classList.remove("show"));
+});
+
+function stats() {
+  const withImg = S.artists.filter(a => a.t).length;
+  const exTotal = S.artists.reduce((s, a) => s + (a.e || 0), 0);
+  const m = S.meta;
+  const tbl = m.total_batches ? " · " + T("tabla {c}/{t} tandas (meta {g})", { c: m.completed_batches, t: m.total_batches, g: Number(m.target_artists || 0).toLocaleString() }) + ` · ${m.size_mb} MB · ${String(m.updated_at || "").slice(0, 16).replace("T", " ")}` : "";
+  const q = S.inflight.size ? " · " + T("<b>{n}</b> en cola", { n: S.inflight.size }) : "";
+  const run = S.pending ? " · " + T("pendientes: <b>{d}</b>/{t}", { d: S.done, t: S.target }) : "";
+  const vis = S.view.length !== S.artists.length ? " · " + T("mostrando <b>{n}</b>", { n: S.view.length.toLocaleString() }) : "";
+  $("stats").innerHTML = T("<b>{a}</b> artistas · <b>{w}</b> con portada · <b>{wo}</b> sin portada · <b>{e}</b> ejemplos · <b>{f}</b> favoritos",
+    { a: S.artists.length.toLocaleString(), w: withImg.toLocaleString(), wo: (S.artists.length - withImg).toLocaleString(), e: exTotal.toLocaleString(), f: S.favs.size }) + `${vis}${q}${run}${tbl}`;
+  $("bar").style.display = S.pending ? "block" : "none";
+  if (S.pending) $("bar").firstElementChild.style.width = (S.target ? 100 * S.done / S.target : 0) + "%";
+}
+
+function reshuffle() { S.rnd = new Map(S.artists.map(a => [a.n, Math.random()])); }
+
+function filtered() {
+  const raw = $("q").value.trim().toLowerCase().replace(/^@/, "");
+  const inName = $("inName").checked, inTags = $("inTags").checked, exact = $("exact").checked;
+  const hit = (x) => exact ? x === raw : x.includes(raw);
+  const popFns = POP.filter(([k]) => F.pop.has(k)).map(x => x[2]);
+  let v = S.artists.filter(a => {
+    const tg = tagsOf(a.n);
+    if (raw && !((inName && hit(a.n.toLowerCase())) || (inTags && tg.some(hit)))) return false;
+    if (F.status.has("with") && !a.t) return false;
+    if (F.status.has("without") && a.t) return false;
+    if (F.status.has("ex") && !(a.e > 0)) return false;
+    if (F.status.has("fav") && !S.favs.has(a.n)) return false;
+    if (F.untagged && tg.length) return false;
+    if (F.tags.size) {
+      const sel = [...F.tags];
+      if (F.tagMode === "all" ? !sel.every(t => tg.includes(t)) : !sel.some(t => tg.includes(t))) return false;
+    }
+    if (popFns.length && !popFns.some(fn => fn(a.c))) return false;
+    return true;
+  });
+  const so = $("sort").value;
+  if (so === "az") v = v.slice().sort((a, b) => a.n.localeCompare(b.n));
+  else if (so === "recent") v = v.slice().sort((a, b) => (b.t || 0) - (a.t || 0));
+  else if (so === "random") v = v.slice().sort((a, b) => S.rnd.get(a.n) - S.rnd.get(b.n));
+  $("shuffleBtn").style.display = so === "random" ? "" : "none";
+  return v;
+}
+
+function refresh() { S.view = filtered(); S.shown = 0; $("grid").innerHTML = ""; renderMore(); stats(); saveFiltroAzar(); }
+
+// el nodo "🎨 Artistas Kromoss (portadas)" en modo al azar elige de lo que deja este filtro
+let filtroTimer = null, filtroLast = "";
+function saveFiltroAzar() {
+  if (!S.artists.length) return;
+  const f = { q: $("q").value, inName: $("inName").checked, inTags: $("inTags").checked, exact: $("exact").checked,
+              status: [...F.status], tags: [...F.tags], tagMode: F.tagMode, untagged: F.untagged, pop: [...F.pop] };
+  const k = JSON.stringify(f);
+  $("azarInfo").textContent = T('🎲 El nodo en "al azar" elige entre estos {n} artistas.', { n: S.view.length.toLocaleString() });
+  if (k === filtroLast) return;
+  clearTimeout(filtroTimer);
+  filtroTimer = setTimeout(() => { filtroLast = k; post("artistas/api/filtro_azar", f).catch(() => {}); }, 600);
+}
+
+function renderMore() {
+  const g = $("grid");
+  if (!S.view.length) { g.innerHTML = `<div class="empty">${T("Nada por aquí.")}</div>`; return; }
+  const frag = document.createDocumentFragment();
+  for (const a of S.view.slice(S.shown, S.shown + PAGE)) frag.appendChild(card(a));
+  S.shown += PAGE; g.appendChild(frag);
+}
+
+const thumbUrl = (a) => `artistas/thumb/${a.s}?t=${a.t}`;
+const exUrl = (f, t) => `artistas/ex/${f.replace(/\.webp$/, "")}?t=${t || 0}`;
+
+function card(a) {
+  const el = document.createElement("div");
+  el.className = "card"; el.dataset.n = a.n;
+  fillCard(el, a);
+  return el;
+}
+
+function fillCard(el, a) {
+  const st = S.state.get(a.n), ew = S.exWait.get(a.n) || 0;
+  const badge = st === "q" ? `<span class="badge q">${T("en cola")}</span>` : st === "run" ? `<span class="badge run">${T("generando…")}</span>` :
+                st === "err" ? `<span class="badge err" title="${esc(S.errMsg.get(a.n) || "")}">error</span>` :
+                ew ? `<span class="badge q">${T("+{n} ejemplos en cola", { n: ew })}</span>` : "";
+  const initial = esc(a.n.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 1).toUpperCase() || "?");
+  const tg = tagsOf(a.n);
+  el.innerHTML = `
+    <div class="thumb">${a.t ? `<img loading="lazy" src="${thumbUrl(a)}" alt="">` : `<div class="ph"><b>${initial}</b>${T("sin imagen")}</div>`}${badge}
+      ${a.e ? `<span class="exn">${T("+{n} ejemplos", { n: a.e })}</span>` : ""}
+      <div class="tools">
+        <button class="favb ${S.favs.has(a.n) ? "on" : ""}" title="${T("Favorito")}">★</button>
+        <button class="copyb" title="${T("Copiar @nombre")}">📋</button>
+        <button class="sendb" title="${T("Enviar al nodo 🎨 Artistas Kromoss (portadas) del flujo abierto")}">➜</button>
+      </div>
+    </div>
+    <div class="meta">
+      <div class="name" title="${T("Clic para copiar")} @${esc(a.n)}">@${esc(a.n)}</div>
+      <div class="sub"><span>${a.c ? a.c.toLocaleString() + " imgs" : ""}</span><button class="gen" ${st === "q" || st === "run" ? "disabled" : ""}>⚡ ${a.t ? T("Regenerar") : T("Generar")}</button></div>
+      ${tg.length ? `<div class="tags">${tg.map(t => `<span class="chip" data-t="${esc(t)}">${esc(t)}</span>`).join("")}</div>` : ""}
+    </div>`;
+  el.classList.toggle("fav", S.favs.has(a.n));
+}
+
+function updateCard(name) {
+  const a = S.byName.get(name); if (!a) return;
+  const el = document.querySelector(`.card[data-n="${CSS.escape(name)}"]`); if (el) fillCard(el, a);
+}
+
+$("grid").addEventListener("click", (e) => {
+  const el = e.target.closest(".card"); if (!el) return;
+  const a = S.byName.get(el.dataset.n);
+  if (e.target.closest(".gen")) { queueCover(a.n); return; }
+  if (e.target.closest(".favb")) { toggleFav(a.n); return; }
+  if (e.target.closest(".sendb")) { sendToFlow(a.n); return; }
+  if (e.target.closest(".copyb") || e.target.closest(".name")) { copy(a.n); return; }
+  const chip = e.target.closest(".chip");
+  if (chip) { F.tags = new Set([chip.dataset.t]); F.untagged = false; renderFilters(); refresh(); return; }
+  if (e.target.closest(".thumb")) openLb(a);
+});
+
+// copiar: navigator.clipboard solo existe en https/localhost; desde el celular (http://IP) se usa el metodo viejo
+function copy(n) {
+  const txt = "@" + n;
+  const viejo = () => {
+    // igual que LoRA Manager; dentro de una ventana modal abierta, el textarea va dentro de ella (fuera queda inerte)
+    const host = document.querySelector("dialog[open]") || document.body;
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "absolute"; ta.style.left = "-99999px";
+    host.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+    let ok = false; try { ok = document.execCommand("copy"); } catch {}
+    ta.remove();
+    if (ok) toast(T("Copiado {t}", { t: txt })); else window.prompt(T("Copia el nombre:"), txt);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => toast(T("Copiado {t}", { t: txt })), viejo);
+  else viejo();
+}
+async function sendToFlow(n) {
+  try { await post("artistas/api/send", { name: n }); toast(T("@{n} enviado a ComfyUI (al nodo 🎨 Artistas Kromoss (portadas))", { n })); }
+  catch (e) { toast(T("No se pudo enviar: ") + (e.message || e)); }
+}
+
+async function toggleFav(n) {
+  const r = await post("artistas/api/favorite", { name: n, fav: !S.favs.has(n) });
+  S.favs = new Set(r.favorites); updateCard(n); stats(); if (lb.a && lb.a.n === n) lbSide();
+}
+
+// ---------- vista del artista ----------
+const lb = { a: null, ex: [], sel: -1 };   // sel -1 = portada
+async function openLb(a) {
+  lb.a = a; lb.sel = -1; lb.ex = [];
+  lbSide(); lbShow();
+  if (!$("lb").open) $("lb").showModal();
+  await loadEx();
+}
+async function loadEx() {
+  const a = lb.a; if (!a) return;
+  try { lb.ex = await api(`artistas/api/examples/${a.s}`); } catch { lb.ex = []; }
+  if (lb.a !== a) return;
+  a.e = lb.ex.length; updateCard(a.n);
+  if (lb.sel >= lb.ex.length) lb.sel = -1;
+  lbStrip(); lbShow();
+}
+function lbSide() {
+  const a = lb.a;
+  $("lbName").textContent = "@" + a.n;
+  $("lbCount").textContent = a.c ? T("{n} imágenes de entrenamiento", { n: a.c.toLocaleString() }) : "";
+  $("lbFav").textContent = S.favs.has(a.n) ? T("★ Quitar favorito") : T("☆ Favorito");
+  $("lbGen").textContent = a.t ? T("⚡ Regenerar portada") : T("⚡ Generar portada");
+  $("lbTags").innerHTML = tagsOf(a.n).map(t => `<span class="chip" data-t="${esc(t)}">${esc(t)}<span class="x">✕</span></span>`).join("") || `<span class="hint">${T("Sin categorías")}</span>`;
+  lbSugg();
+}
+const SUGGESTED = ["furry", "anthro", "anime", "manga", "hentai", "futa", "femboy", "gay", "yuri", "monster girl", "feral",
+  "realista", "semi-realista", "3d", "cartoon", "toon", "chibi", "pixel art", "cómic", "blanco y negro", "acuarela", "pintura", "lineart", "sfw", "nsfw"];
+function lbSugg() {
+  if (!lb.a) return;
+  const mine = tagsOf(lb.a.n);
+  const used = allTags().map(([t]) => t);
+  const list = [...new Set([...SUGGESTED, ...used])];
+  $("lbSugg").innerHTML = list.map(t => `<span class="pchip ${mine.includes(t) ? "on" : ""}" data-t="${esc(t)}">${esc(t)}${mine.includes(t) ? " ✓" : ""}</span>`).join("");
+}
+$("lbSugg").addEventListener("click", (e) => {
+  const c = e.target.closest(".pchip"); if (!c || !lb.a) return;
+  const t = c.dataset.t, mine = tagsOf(lb.a.n);
+  setTags(lb.a.n, mine.includes(t) ? mine.filter(x => x !== t) : [...mine, t]);
+});
+function lbStrip() {
+  const a = lb.a, ew = S.exWait.get(a.n) || 0;
+  $("lbExN").textContent = lb.ex.length ? `(${lb.ex.length})` : "";
+  const cover = a.t ? `<div class="ex ${lb.sel === -1 ? "sel" : ""}" data-i="-1" title="${T("Portada")}"><img src="${thumbUrl(a)}"></div>` : "";
+  $("lbStrip").innerHTML = cover + lb.ex.map((x, i) => `<div class="ex ${lb.sel === i ? "sel" : ""}" data-i="${i}"><img loading="lazy" src="${exUrl(x.file, x.t)}"><span class="xdel" data-del="${i}" title="${T("Borrar este ejemplo")}">✕</span></div>`).join("") +
+    Array.from({ length: ew }, () => `<div class="ex wait">${T("en cola…")}</div>`).join("");
+  $("lbExCover").disabled = $("lbExDel").disabled = lb.sel < 0;
+}
+function lbShow() {
+  const a = lb.a;
+  const src = lb.sel >= 0 && lb.ex[lb.sel] ? exUrl(lb.ex[lb.sel].file, lb.ex[lb.sel].t) : (a.t ? thumbUrl(a) : "");
+  $("lbImg").src = src; $("lbImg").style.display = src ? "block" : "none"; $("lbPh").style.display = src ? "none" : "block";
+  $("lbExCover").disabled = $("lbExDel").disabled = lb.sel < 0;
+}
+function lbStep(d) {
+  const n = lb.ex.length; if (!n && !lb.a.t) return;
+  const order = (lb.a.t ? [-1] : []).concat(lb.ex.map((_, i) => i));
+  let k = order.indexOf(lb.sel); k = (k + d + order.length) % order.length;
+  lb.sel = order[k]; lbStrip(); lbShow();
+}
+$("lbStrip").addEventListener("click", (e) => { if (e.target.dataset.del !== undefined) { e.stopPropagation(); deleteExample(Number(e.target.dataset.del)); return; } const x = e.target.closest(".ex[data-i]"); if (!x) return; lb.sel = Number(x.dataset.i); lbStrip(); lbShow(); });
+$("lbPrev").onclick = () => lbStep(-1); $("lbNext").onclick = () => lbStep(1);
+$("lb").addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1);
+  else if (e.key === "Delete" && lb.sel >= 0) deleteExample(lb.sel);
+});
+$("lbClose").onclick = () => $("lb").close();
+$("lbX").onclick = () => $("lb").close();
+$("lb").addEventListener("close", () => {
+  lb.a = null;
+  // el prompt propio no se queda guardado: se limpia al cerrar
+  $("lbCustomTxt").value = ""; $("lbCustomN").value = 1; $("lbCustom").style.display = "none";
+});
+$("lb").addEventListener("click", (e) => { if (e.target === $("lb")) $("lb").close(); });
+$("lbCopy").onclick = () => copy(lb.a.n);
+$("lbSend").onclick = () => sendToFlow(lb.a.n);
+$("lbFav").onclick = () => toggleFav(lb.a.n);
+$("lbGen").onclick = () => queueCover(lb.a.n);
+$("lbRand").onclick = () => randomArtist();
+$("lbExGen").onclick = () => queueExamples(lb.a.n);
+localStorage.removeItem("kromoss_custom_prompt");
+$("lbCustomBtn").onclick = () => {
+  const box = $("lbCustom"), show = box.style.display === "none";
+  box.style.display = show ? "" : "none";
+  $("lbCustomFor").textContent = T("con @") + lb.a.n;
+  if (show) $("lbCustomTxt").focus();
+};
+async function queueCustom(name, prompt, k) {
+  let ok = 0;
+  for (let i = 0; i < k; i++) {
+    try { await send(name, "ex", prompt, Math.floor(Math.random() * 2 ** 31)); ok++; }
+    catch (err) { toast(T("Error al encolar: ") + String(err.message || err).slice(0, 120)); break; }
+  }
+  S.exWait.set(name, (S.exWait.get(name) || 0) + ok);
+  updateCard(name); if (lb.a && lb.a.n === name) lbStrip();
+  stats(); ensurePoll();
+}
+$("lbCustomGo").onclick = () => {
+  // el artista va siempre por el nodo Kromoss; se quitan @otros del texto para no mezclar
+  const txt = $("lbCustomTxt").value.replace(/@[^,\n]+/g, "").replace(/\s*,\s*,/g, ",").trim();
+  if (!txt) { toast(T("Escribe un prompt")); return; }
+  queueCustom(lb.a.n, txt, Math.min(20, Math.max(1, Number($("lbCustomN").value) || 1)));
+};
+$("lbCustomTxt").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("lbCustomGo").click(); });
+$("lbExCover").onclick = async () => {
+  const x = lb.ex[lb.sel]; if (!x) return;
+  const r = await post("artistas/api/example_cover", { file: x.file });
+  lb.a.t = r.t; lb.sel = -1; updateCard(lb.a.n); await loadEx(); toast(T("Portada cambiada")); stats();
+};
+async function deleteExample(i) {
+  const x = lb.ex[i]; if (!x) return;
+  if (!confirm(T("¿Borrar este ejemplo? Se borra del disco y no se puede deshacer."))) return;
+  await post("artistas/api/example_delete", { file: x.file });
+  if (lb.sel >= i) lb.sel = Math.max(lb.a.t ? -1 : 0, lb.sel - (lb.sel === i ? 0 : 1));
+  await loadEx(); if (lb.sel >= lb.ex.length) lb.sel = lb.ex.length ? lb.ex.length - 1 : -1;
+  lbStrip(); lbShow(); updateCard(lb.a.n); toast(T("Ejemplo borrado")); stats();
+}
+$("lbExDel").onclick = () => deleteExample(lb.sel);
+
+// categorías
+async function setTags(n, tags) {
+  const r = await post("artistas/api/tags", { name: n, tags });
+  if (r.tags.length) S.tags[n] = r.tags; else delete S.tags[n];
+  updateCard(n); renderTagbar(); if (lb.a && lb.a.n === n) lbSide();
+}
+function addTagFromInput() {
+  const v = $("lbTagIn").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+  if (!v.length) return;
+  $("lbTagIn").value = "";
+  setTags(lb.a.n, [...new Set([...tagsOf(lb.a.n), ...v])]);
+}
+$("lbTagAdd").onclick = addTagFromInput;
+$("lbTagIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addTagFromInput(); } });
+$("lbTags").addEventListener("click", (e) => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  setTags(lb.a.n, tagsOf(lb.a.n).filter(t => t !== c.dataset.t));
+});
+
+// al azar
+function randomArtist() {
+  const pool = S.view.length ? S.view : S.artists;
+  if (!pool.length) return;
+  openLb(pool[Math.floor(Math.random() * pool.length)]);
+}
+$("randBtn").onclick = randomArtist;
+$("shuffleBtn").onclick = () => { reshuffle(); refresh(); };
+
+// ---------- generación ----------
+function workflow(name, kind, prompt, seed) {
+  const s = S.settings, a = S.byName.get(name);
+  const model = s.turbo ? ["11", 0] : ["1", 0];
+  const prefix = kind === "ex" ? `kromoss_artistas/ex/${a.s}__${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` : `kromoss_artistas/${a.s}`;
+  const w = {
+    "1": { class_type: "UNETLoader", inputs: { unet_name: s.unet, weight_dtype: "default" } },
+    "2": { class_type: "CLIPLoader", inputs: { clip_name: s.clip, type: "moss_image", device: "default" } },
+    "3": { class_type: "VAELoader", inputs: { vae_name: s.vae } },
+    "4": { class_type: "EmptyFlux2LatentImage", inputs: { width: s.width, height: s.height, batch_size: 1 } },
+    "7": { class_type: "KromossArtistTextEncode", inputs: { clip: ["2", 0], text: prompt, artists: "@" + name,
+            embeddings_file: "artist_embeddings_nolora.safetensors", mode: "concat", strength: s.strength, unknown_artist: "error" } },
+    "8": { class_type: "CLIPTextEncode", inputs: { clip: ["2", 0], text: s.negative } },
+    "9": { class_type: "KSampler", inputs: { model, seed, steps: s.steps, cfg: s.cfg, sampler_name: "euler", scheduler: "simple",
+            positive: ["7", 0], negative: ["8", 0], latent_image: ["4", 0], denoise: 1.0 } },
+    "10": { class_type: "VAEDecode", inputs: { samples: ["9", 0], vae: ["3", 0] } },
+    "13": S.saver === "lm"
+      ? { class_type: "Save Image (LoraManager)", inputs: { images: ["10", 0], filename_prefix: prefix,
+          file_format: "webp", quality: 88, lossless_webp: false, webp_method: 4, add_counter_to_filename: false } }
+      : { class_type: "KromossArtistasGuardar", inputs: { images: ["10", 0], filename_prefix: prefix } },
+  };
+  if (s.turbo) w["11"] = { class_type: "LoraLoaderModelOnly", inputs: { model: ["1", 0], lora_name: s.turbo, strength_model: s.turbo_strength } };
+  return w;
+}
+
+async function pickSaver() {
+  if (S.saver) return;
+  try { const d = await api("object_info/" + encodeURIComponent("Save Image (LoraManager)")); S.saver = d && d["Save Image (LoraManager)"] ? "lm" : "own"; }
+  catch { S.saver = "own"; }
+}
+async function send(name, kind, prompt, seed) {
+  if (S.missing && S.missing.length) { $("setBtn").click(); throw new Error(T("elige tus modelos en ⚙ Ajustes (no encuentro: {m})", { m: S.missing.join(", ") })); }
+  await pickSaver();
+  const wf = workflow(name, kind, prompt, seed);
+  const r = await post("prompt", { prompt: wf, client_id: clientId });
+  if (r.node_errors && Object.keys(r.node_errors).length) throw new Error(JSON.stringify(r.node_errors).slice(0, 300));
+  // recordar el prompt de esta imagen (para "Regenerar" con el mismo prompt)
+  const key = wf["13"].inputs.filename_prefix.split("/").pop();
+  post("artistas/api/prompt_set", { key, prompt }).catch(() => {});
+  S.inflight.set(r.prompt_id, { name, kind });
+}
+
+async function queueCover(name) {
+  if (S.state.get(name) === "q" || S.state.get(name) === "run") return;
+  S.state.set(name, "q"); S.launching++; updateCard(name);
+  // portada: solo prompts con un personaje (paisajes y bodegones no muestran el estilo)
+  const all = String(S.settings.example_prompts || "").split("\n").map(x => x.trim()).filter(Boolean);
+  const PERSON = /\b(anthro|woman|women|man|men|girl|boy|lady|guy|knight|witch|elf|samurai|maid|queen|king|chef|warrior|person|character|princess|prince)\b/i;
+  const pool = all.filter(x => PERSON.test(x) && !/no characters/i.test(x));
+  if (!pool.length) { S.state.delete(name); S.launching--; updateCard(name); toast(T("No hay prompts en Ajustes")); return; }
+  // bolsa barajada: no repite prompt de portada hasta usarlos todos
+  if (!S.coverBag || !S.coverBag.length) S.coverBag = pool.slice().sort(() => Math.random() - 0.5);
+  let p = S.coverBag.pop();
+  const a = S.byName.get(name);
+  if (a && a.t) { // ya tiene portada: regenerar con el mismo prompt y otra semilla
+    try { const r = await (await fetch(`artistas/api/prompt/${a.s}`)).json(); if (r.prompt && PERSON.test(r.prompt) && !/no characters/i.test(r.prompt)) p = r.prompt; } catch {}
+  }
+  try { await send(name, "cover", p, Math.floor(Math.random() * 2 ** 31)); S.errMsg.delete(name); }
+  catch (err) {
+    S.state.set(name, "err"); S.errMsg.set(name, String(err.message || err)); toast(T("Error al encolar: ") + String(err.message || err).slice(0, 120));
+    if (S.pending) stopPending();
+  } finally { S.launching--; }
+  updateCard(name); stats(); ensurePoll();
+}
+
+async function queueExamples(name) {
+  const prompts = String(S.settings.example_prompts || "").split("\n").map(x => x.trim()).filter(Boolean);
+  if (!prompts.length) { toast(T("No hay prompts de ejemplo en Ajustes")); return; }
+  const k = Math.max(1, Number(S.settings.examples_per_click) || 4);
+  let ok = 0;
+  for (let i = 0; i < k; i++) {
+    if (!S.bag || !S.bag.length) S.bag = prompts.slice().sort(() => Math.random() - 0.5); // bolsa barajada: al azar y sin repetir
+    const p = S.bag.pop();
+    try { await send(name, "ex", p, Math.floor(Math.random() * 2 ** 31)); ok++; }
+    catch (err) { toast(T("Error al encolar: ") + String(err.message || err).slice(0, 120)); break; }
+  }
+  S.exWait.set(name, (S.exWait.get(name) || 0) + ok);
+  updateCard(name); if (lb.a && lb.a.n === name) lbStrip();
+  stats(); ensurePoll();
+}
+
+let pollTimer = null;
+function ensurePoll() { if (!pollTimer) pollTimer = setInterval(poll, 2000); }
+
+async function poll() {
+  if (!S.inflight.size && !S.pending && !S.launching) { clearInterval(pollTimer); pollTimer = null; return; }
+  let q;
+  try { q = await api("queue"); } catch { return; }
+  const running = new Set(q.queue_running.map(x => x[1]));
+  const pend = new Set(q.queue_pending.map(x => x[1]));
+  for (const [pid, job] of [...S.inflight]) {
+    const { name, kind } = job;
+    if (running.has(pid)) { if (kind === "cover" && S.state.get(name) !== "run") { S.state.set(name, "run"); updateCard(name); } continue; }
+    if (pend.has(pid)) continue;
+    S.inflight.delete(pid);
+    let h = {};
+    try { h = (await api("history/" + pid))[pid] || {}; } catch {}
+    const ok = h.status && h.status.status_str === "success";
+    const a = S.byName.get(name);
+    const msg = () => (h.status && h.status.messages || []).filter(m => m[0] === "execution_error").map(m => m[1].exception_message).join(" ") || T("falló o se canceló");
+    if (kind === "cover") {
+      if (ok) { a.t = Math.floor(Date.now() / 1000); S.state.delete(name); }
+      else { S.state.set(name, "err"); S.errMsg.set(name, msg()); }
+      if (S.pending) S.done++;
+      if (lb.a === a) { lbSide(); lbStrip(); lbShow(); }
+    } else {
+      S.exWait.set(name, Math.max(0, (S.exWait.get(name) || 0) - 1));
+      if (!S.exWait.get(name)) S.exWait.delete(name);
+      if (ok) a.e = (a.e || 0) + 1; else toast(T("Ejemplo de @{n} falló: ", { n: name }) + msg().slice(0, 100));
+      if (lb.a === a) await loadEx();
+    }
+    updateCard(name);
+  }
+  if (S.pending) feed();
+  stats();
+}
+
+// ---------- pendientes ----------
+let pendQueue = [];
+function startPending() {
+  pendQueue = S.view.filter(a => !a.t && !S.state.has(a.n)).map(a => a.n);
+  if (!pendQueue.length) { toast(T("No hay pendientes en esta vista")); return; }
+  S.pending = true; S.done = 0; S.target = pendQueue.length;
+  $("pendBtn").textContent = T("■ Detener"); $("pendBtn").className = "danger";
+  toast(T("Generando {n} portadas pendientes (según el filtro actual)", { n: pendQueue.length.toLocaleString() }));
+  feed(); ensurePoll(); stats();
+}
+function stopPending() {
+  S.pending = false; pendQueue = [];
+  $("pendBtn").textContent = T("⚡ Generar pendientes"); $("pendBtn").className = "primary";
+  toast(T("Detenido. Lo que ya está en cola termina.")); stats();
+}
+function feed() {
+  const max = Math.max(1, Number(S.settings.max_in_queue) || 6);
+  while (S.pending && S.inflight.size + S.launching < max && pendQueue.length) {
+    const n = pendQueue.shift();
+    if (!S.byName.get(n).t && !S.state.has(n)) queueCover(n);
+  }
+  if (S.pending && !pendQueue.length && !S.inflight.size && !S.launching) { stopPending(); toast(T("Pendientes terminados")); }
+}
+$("pendBtn").onclick = () => S.pending ? stopPending() : startPending();
+
+// ---------- ajustes ----------
+const SKEYS = ["example_prompts", "examples_per_click", "negative", "unet", "turbo", "turbo_strength", "clip", "vae", "steps", "cfg", "width", "height", "strength", "max_in_queue"];
+async function fillSelect(id, folder, cur, allowNone) {
+  let list = [];
+  try { list = await api("models/" + folder); } catch {}
+  if (cur && !list.includes(cur)) list.unshift(cur);
+  $(id).innerHTML = (allowNone ? `<option value="">${T("(sin turbo)")}</option>` : "") + list.map(x => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("");
+}
+$("setBtn").onclick = async () => {
+  const s = S.settings;
+  for (const k of SKEYS) if (!["unet", "turbo", "clip", "vae"].includes(k)) $("s_" + k).value = s[k];
+  await Promise.all([fillSelect("s_unet", "diffusion_models", s.unet), fillSelect("s_turbo", "loras", s.turbo, true),
+                     fillSelect("s_clip", "text_encoders", s.clip), fillSelect("s_vae", "vae", s.vae)]);
+  $("s_lang").value = localStorage.getItem("kromoss_lang") || "";
+  $("setDlg").showModal();
+};
+$("setCancel").onclick = () => $("setDlg").close();
+$("setSave").onclick = async () => {
+  const b = {};
+  for (const k of SKEYS) { const v = $("s_" + k).value; b[k] = (typeof S.settings[k] === "number") ? Number(v) : v; }
+  const r = await post("artistas/api/settings", b); S.bag = null; S.coverBag = null;
+  S.settings = r.settings; S.missing = r.missing || []; $("setDlg").close(); toast(T("Ajustes guardados"));
+  const nl = $("s_lang").value, ol = localStorage.getItem("kromoss_lang") || "";
+  if (nl !== ol) { if (nl) localStorage.setItem("kromoss_lang", nl); else localStorage.removeItem("kromoss_lang"); location.reload(); }
+};
+
+// ---------- actualizar ----------
+let updTimer = null;
+$("updBtn").onclick = async () => {
+  $("updDlg").showModal(); $("updGo").disabled = true; $("updInfo").textContent = T("Consultando Hugging Face…");
+  $("updBar").firstElementChild.style.width = "0";
+  const r = await api("artistas/api/remote").catch(e => ({ error: String(e) }));
+  const local = Number(S.meta && S.meta.num_artists) || S.artists.length;
+  if (r.error) { $("updInfo").textContent = T("No pude consultar: ") + r.error; $("updGo").disabled = false; return; }
+  const diff = r.num_artists - local;
+  $("updInfo").innerHTML = T("Tienes <b>{l}</b> artistas. En Hugging Face hay <b>{r}</b> de {g} planeados ({p}% · {c}/{t} tandas · {mb} MB · {u}).",
+    { l: local.toLocaleString(), r: r.num_artists.toLocaleString(), g: r.target_artists.toLocaleString(), p: r.percent, c: r.completed_batches, t: r.total_batches, mb: r.size_mb, u: r.updated_at }) + "<br>" +
+    (diff > 0 ? `<b style="color:var(--acc)">${T("+{n} artistas nuevos.", { n: diff.toLocaleString() })}</b>` : T("Ya estás al día."));
+  $("updGo").disabled = false;
+};
+$("updClose").onclick = () => $("updDlg").close();
+$("updGo").onclick = async () => {
+  $("updGo").disabled = true;
+  await post("artistas/api/update", {});
+  clearInterval(updTimer);
+  updTimer = setInterval(async () => {
+    const u = await api("artistas/api/update");
+    if (u.total) $("updBar").firstElementChild.style.width = (100 * u.done / u.total) + "%";
+    $("updInfo").textContent = updMsg(u) + (u.total && u.state === "downloading" ? ` ${(u.done / 1e6).toFixed(1)} / ${(u.total / 1e6).toFixed(1)} MB` : "");
+    if (u.state === "done" || u.state === "error") {
+      clearInterval(updTimer); $("updGo").disabled = false;
+      if (u.state === "done") { await load(); toast(updMsg(u)); }
+    }
+  }, 700);
+};
+
+// ---------- controles ----------
+let qTimer;
+$("q").addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(refresh, 180); });
+$("sort").onchange = () => { if ($("sort").value === "random") reshuffle(); refresh(); };
+$("size").oninput = (e) => document.documentElement.style.setProperty("--tile", e.target.value + "px");
+new IntersectionObserver((en) => { if (en[0].isIntersecting && S.shown < S.view.length) renderMore(); }, { rootMargin: "800px" }).observe($("more"));
+// cambios hechos desde otra pestaña: refrescar cada 15 s
+setInterval(async () => {
+  if (document.hidden) return;
+  try {
+    const d = await api("artistas/api/thumbs"); let changed = false;
+    for (const a of S.artists) {
+      const t = d.thumbs[a.s] || 0, e = d.examples[a.s] || 0;
+      if ((t !== a.t && !S.state.has(a.n)) || (e !== a.e && !S.exWait.has(a.n))) { a.t = t; a.e = e; changed = true; updateCard(a.n); }
+    }
+    if (changed) stats();
+  } catch {}
+}, 15000);
+
+initLang().then(load).then(() => {
+  if (!S.artists.length) return;
+  // /artistas?a=nombre (desde el nodo de ComfyUI): abrir ese artista
+  const q = new URLSearchParams(location.search).get("a");
+  if (!q) return;
+  const k = q.trim().replace(/^@/, "").toLowerCase();
+  const a = S.artists.find(x => x.n.toLowerCase() === k || x.n.toLowerCase() === k.replace(/_/g, " "));
+  if (a) openLb(a); else toast(T("No encuentro @{n}", { n: q })); // sin tocar el buscador: el filtro lo usa el azar del nodo
+}).catch(e => $("stats").textContent = "Error: " + e.message);
+</script>
+</body>
+</html>

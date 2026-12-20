@@ -1,0 +1,51 @@
+{
+  "KromossArtistasLista": {
+    "display_name": "🎨 Artistas Kromoss (portadas)",
+    "description": "Artistas Kromoss con portadas: aplica el estilo del artista y pone @artista en el prompt (así la receta de LoRA Manager lo guarda).",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "El codificador de texto de MOSS (por ejemplo, el que sale del cargador de LoRAs). Conecta la salida clip de este nodo al prompt positivo y al negativo."
+      },
+      "texto": {
+        "name": "texto",
+        "tooltip": "El prompt positivo (texto)."
+      },
+      "artistas": {
+        "name": "artistas",
+        "tooltip": "@artista separados por coma; fuerza por artista: @artista:1.2. ~@artista = desactivado. También sirve escribir @artista dentro del prompt."
+      },
+      "al_azar": {
+        "name": "al_azar",
+        "tooltip": "Elige un artista al azar en cada ejecución, de lo que muestra el filtro de la página /artistas."
+      },
+      "lista": {
+        "name": "lista",
+        "tooltip": "Qué tabla de artistas usar."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "clip"
+      },
+      "1": {
+        "name": "texto"
+      },
+      "2": {
+        "name": "artistas"
+      }
+    }
+  },
+  "KromossArtistasGuardar": {
+    "display_name": "🎨 Artistas Kromoss · guardar portada",
+    "description": "Guarda las portadas/ejemplos que genera la página /artistas (se usa si no tienes LoRA Manager).",
+    "inputs": {
+      "images": {
+        "name": "imágenes"
+      },
+      "filename_prefix": {
+        "name": "filename_prefix"
+      }
+    }
+  }
+}
