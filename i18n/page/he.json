@@ -50,7 +50,6 @@
  "⚡ Generar": "⚡ יצירה",
  "Cerrar": "סגירה",
  "Ajustes de generación": "הגדרות יצירה",
- "uno por línea · portada y ejemplos toman uno al azar": "אחד בכל שורה · הכריכה והדוגמאות לוקחות אחד באקראי",
  "Ejemplos por clic": "דוגמאות לכל לחיצה",
  "Negativo": "פרומפט שלילי",
  "Modelo (UNET)": "מודל (UNET)",
@@ -137,5 +136,10 @@
  "elige tus modelos en ⚙ Ajustes (no encuentro: {m})": "בחרו את המודלים ב-⚙ הגדרות (לא נמצא: {m})",
  "Empezando…": "מתחיל…",
  "Listo: {a} → {b} artistas": "הושלם: {a} → {b} אמנים",
- "Artistas Kromoss": "אמני Kromoss"
+ "Artistas Kromoss": "אמני Kromoss",
+ "portada y ejemplos toman uno al azar": "הכריכה והדוגמאות לוקחות אחד אקראי",
+ "Escribe un prompt nuevo…": "כתבו פרומפט חדש…",
+ "＋ Agregar": "＋ הוספה",
+ "{n} prompts": "{n} פרומפטים",
+ "Quitar": "הסרה"
 }

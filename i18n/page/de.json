@@ -50,7 +50,6 @@
  "⚡ Generar": "⚡ Generieren",
  "Cerrar": "Schließen",
  "Ajustes de generación": "Generierungseinstellungen",
- "uno por línea · portada y ejemplos toman uno al azar": "einer pro Zeile · Cover und Beispiele nehmen einen zufällig",
  "Ejemplos por clic": "Beispiele pro Klick",
  "Negativo": "Negativ",
  "Modelo (UNET)": "Modell (UNET)",
@@ -137,5 +136,10 @@
  "elige tus modelos en ⚙ Ajustes (no encuentro: {m})": "wähle deine Modelle in ⚙ Einstellungen (nicht gefunden: {m})",
  "Empezando…": "Wird gestartet…",
  "Listo: {a} → {b} artistas": "Fertig: {a} → {b} Künstler",
- "Artistas Kromoss": "Kromoss-Künstler"
+ "Artistas Kromoss": "Kromoss-Künstler",
+ "portada y ejemplos toman uno al azar": "Cover und Beispiele nehmen einen zufälligen",
+ "Escribe un prompt nuevo…": "Neuen Prompt schreiben…",
+ "＋ Agregar": "＋ Hinzufügen",
+ "{n} prompts": "{n} Prompts",
+ "Quitar": "Entfernen"
 }

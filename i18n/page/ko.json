@@ -50,7 +50,6 @@
  "⚡ Generar": "⚡ 생성",
  "Cerrar": "닫기",
  "Ajustes de generación": "생성 설정",
- "uno por línea · portada y ejemplos toman uno al azar": "한 줄에 하나 · 커버와 예시는 무작위로 하나 사용",
  "Ejemplos por clic": "클릭당 예시 수",
  "Negativo": "네거티브",
  "Modelo (UNET)": "모델 (UNET)",
@@ -137,5 +136,10 @@
  "elige tus modelos en ⚙ Ajustes (no encuentro: {m})": "⚙ 설정에서 모델을 선택하세요 (찾을 수 없음: {m})",
  "Empezando…": "시작 중…",
  "Listo: {a} → {b} artistas": "완료: {a} → {b}명의 아티스트",
- "Artistas Kromoss": "Kromoss 아티스트"
+ "Artistas Kromoss": "Kromoss 아티스트",
+ "portada y ejemplos toman uno al azar": "커버와 예시는 무작위로 하나 사용",
+ "Escribe un prompt nuevo…": "새 프롬프트 입력…",
+ "＋ Agregar": "＋ 추가",
+ "{n} prompts": "프롬프트 {n}개",
+ "Quitar": "제거"
 }

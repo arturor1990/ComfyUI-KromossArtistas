@@ -50,7 +50,6 @@
  "⚡ Generar": "⚡ Создать",
  "Cerrar": "Закрыть",
  "Ajustes de generación": "Настройки генерации",
- "uno por línea · portada y ejemplos toman uno al azar": "по одному в строке · обложка и примеры берут случайный",
  "Ejemplos por clic": "Примеров за клик",
  "Negativo": "Негативный",
  "Modelo (UNET)": "Модель (UNET)",
@@ -137,5 +136,10 @@
  "elige tus modelos en ⚙ Ajustes (no encuentro: {m})": "выберите модели в ⚙ Настройки (не найдено: {m})",
  "Empezando…": "Запуск…",
  "Listo: {a} → {b} artistas": "Готово: {a} → {b} художников",
- "Artistas Kromoss": "Художники Kromoss"
+ "Artistas Kromoss": "Художники Kromoss",
+ "portada y ejemplos toman uno al azar": "обложка и примеры берут случайный",
+ "Escribe un prompt nuevo…": "Напишите новый промпт…",
+ "＋ Agregar": "＋ Добавить",
+ "{n} prompts": "Промптов: {n}",
+ "Quitar": "Удалить"
 }

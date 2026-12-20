@@ -81,7 +81,20 @@
   .tagedit input { flex:1; }
   .form { display:grid; grid-template-columns:160px 1fr; gap:8px 12px; align-items:center; min-width:640px; }
   .form textarea { width:100%; min-height:80px; }
-  .form textarea#s_example_prompts { min-height:150px; }
+  .plist { align-self:start; }
+  .padd { display:flex; gap:6px; }
+  .padd input { flex:1; }
+  #pCount { margin:6px 0 4px; }
+  #pList { max-height:300px; overflow:auto; border:1px solid var(--line); border-radius:6px; background:#1b1c21; }
+  .pit { display:flex; gap:6px; align-items:flex-start; padding:3px 6px; border-bottom:1px solid var(--line); }
+  .pit:last-child { border-bottom:0; }
+  .pit:hover { background:#23252b; }
+  .pit .n { color:var(--dim); font-size:11px; min-width:22px; text-align:right; padding-top:5px; }
+  .form .pit textarea { flex:1; width:auto; min-height:0; resize:none; overflow:hidden; field-sizing:content; background:transparent; border:1px solid transparent; color:var(--text); font:inherit; font-size:13px; line-height:1.35; padding:2px 4px; }
+  .form .pit textarea:focus { background:#24262c; border-color:#4a8bd6; outline:none; }
+  .pit .px { padding:1px 7px; opacity:.55; }
+  .pit:hover .px { opacity:1; }
+  .pit .px:hover { background:#c0392b; color:#fff; }
   .form label { color:var(--dim); }
   .hint { color:var(--dim); font-size:12px; }
   .top { display:grid; grid-template-columns:auto minmax(260px, 560px) auto; gap:14px; align-items:center; }
@@ -245,7 +258,13 @@
 <dialog id="setDlg">
   <h3 style="margin-top:0">Ajustes de generación</h3>
   <div class="form">
-    <label>Prompts<br><span class="hint">uno por línea · portada y ejemplos toman uno al azar</span></label><textarea id="s_example_prompts"></textarea>
+    <label style="align-self:start">Prompts<br><span class="hint">portada y ejemplos toman uno al azar</span></label>
+    <div class="plist">
+      <textarea id="s_example_prompts" hidden></textarea>
+      <div class="padd"><input type="text" id="pNew" placeholder="Escribe un prompt nuevo…"><button id="pAdd" class="primary">＋ Agregar</button></div>
+      <div class="hint" id="pCount"></div>
+      <div id="pList"></div>
+    </div>
     <label>Ejemplos por clic</label><input type="number" id="s_examples_per_click" min="1" max="20">
     <label>Negativo</label><input type="text" id="s_negative">
     <label>Modelo (UNET)</label><select id="s_unet"></select>
@@ -892,7 +911,34 @@ $("setBtn").onclick = async () => {
                      fillSelect("s_clip", "text_encoders", s.clip), fillSelect("s_vae", "vae", s.vae)]);
   $("s_lang").value = localStorage.getItem("kromoss_lang") || "";
   $("setDlg").showModal();
+  plistRender();
 };
+// lista de prompts (se guarda igual: uno por línea en s_example_prompts)
+const oneLine = (v) => String(v || "").replace(/\s*\n\s*/g, " ").trim();
+function plistGet() { return $("s_example_prompts").value.split("\n").map(x => x.trim()).filter(Boolean); }
+function plistSet(arr) { $("s_example_prompts").value = arr.join("\n"); plistRender(); }
+const AUTO_H = window.CSS && CSS.supports("field-sizing", "content");  // el navegador ajusta el alto solo
+function plistRender() {
+  const arr = plistGet(), box = $("pList"), top = box.scrollTop;
+  $("pCount").textContent = T("{n} prompts", { n: arr.length });
+  box.innerHTML = "";
+  arr.forEach((p, i) => {
+    const row = document.createElement("div"); row.className = "pit";
+    const n = document.createElement("span"); n.className = "n"; n.textContent = i + 1;
+    const ta = document.createElement("textarea"); ta.rows = 1; ta.value = p;
+    const fit = () => { if (AUTO_H) return; ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
+    ta.oninput = fit;
+    ta.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); ta.blur(); } };
+    ta.onchange = () => { const a = plistGet(), v = oneLine(ta.value); if (v) a[i] = v; else a.splice(i, 1); plistSet(a); };
+    const x = document.createElement("button"); x.className = "px"; x.textContent = "✕"; x.title = T("Quitar");
+    x.onclick = () => { const a = plistGet(); a.splice(i, 1); plistSet(a); };
+    row.append(n, ta, x); box.appendChild(row);
+  });
+  if (!AUTO_H) requestAnimationFrame(() => box.querySelectorAll("textarea").forEach(t => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }));
+  box.scrollTop = top;
+}
+$("pAdd").onclick = () => { const v = oneLine($("pNew").value); if (!v) return; plistSet([v, ...plistGet()]); $("pList").scrollTop = 0; $("pNew").value = ""; $("pNew").focus(); };
+$("pNew").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("pAdd").click(); } };
 $("setCancel").onclick = () => $("setDlg").close();
 $("setSave").onclick = async () => {
   const b = {};

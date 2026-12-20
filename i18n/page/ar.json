@@ -50,7 +50,6 @@
  "⚡ Generar": "⚡ توليد",
  "Cerrar": "إغلاق",
  "Ajustes de generación": "إعدادات التوليد",
- "uno por línea · portada y ejemplos toman uno al azar": "واحد في كل سطر · الغلاف والأمثلة تأخذ واحدًا عشوائيًا",
  "Ejemplos por clic": "أمثلة لكل نقرة",
  "Negativo": "الموجّه السلبي",
  "Modelo (UNET)": "النموذج (UNET)",
@@ -137,5 +136,10 @@
  "elige tus modelos en ⚙ Ajustes (no encuentro: {m})": "اختر نماذجك في ⚙ الإعدادات (لم يُعثر على: {m})",
  "Empezando…": "جارٍ البدء…",
  "Listo: {a} → {b} artistas": "تم: {a} → {b} فنان",
- "Artistas Kromoss": "فنانو Kromoss"
+ "Artistas Kromoss": "فنانو Kromoss",
+ "portada y ejemplos toman uno al azar": "الغلاف والأمثلة تأخذ واحدًا عشوائيًا",
+ "Escribe un prompt nuevo…": "اكتب موجّهًا جديدًا…",
+ "＋ Agregar": "＋ إضافة",
+ "{n} prompts": "{n} موجّه",
+ "Quitar": "إزالة"
 }

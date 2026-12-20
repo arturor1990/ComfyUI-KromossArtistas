@@ -50,7 +50,6 @@
  "⚡ Generar": "⚡ 生成",
  "Cerrar": "閉じる",
  "Ajustes de generación": "生成設定",
- "uno por línea · portada y ejemplos toman uno al azar": "1行に1つ · カバーとサンプルはランダムに1つ使用",
  "Ejemplos por clic": "1クリックのサンプル数",
  "Negativo": "ネガティブ",
  "Modelo (UNET)": "モデル (UNET)",
@@ -137,5 +136,10 @@
  "elige tus modelos en ⚙ Ajustes (no encuentro: {m})": "⚙ 設定でモデルを選んでください（見つかりません：{m}）",
  "Empezando…": "開始中…",
  "Listo: {a} → {b} artistas": "完了：{a} → {b} 人のアーティスト",
- "Artistas Kromoss": "Kromoss アーティスト"
+ "Artistas Kromoss": "Kromoss アーティスト",
+ "portada y ejemplos toman uno al azar": "カバーと例はランダムに1つ使用",
+ "Escribe un prompt nuevo…": "新しいプロンプトを入力…",
+ "＋ Agregar": "＋ 追加",
+ "{n} prompts": "{n} 件のプロンプト",
+ "Quitar": "削除"
 }

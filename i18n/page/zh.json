@@ -50,7 +50,6 @@
  "⚡ Generar": "⚡ 生成",
  "Cerrar": "关闭",
  "Ajustes de generación": "生成设置",
- "uno por línea · portada y ejemplos toman uno al azar": "每行一个 · 封面和示例随机取一个",
  "Ejemplos por clic": "每次点击的示例数",
  "Negativo": "负面",
  "Modelo (UNET)": "模型 (UNET)",
@@ -137,5 +136,10 @@
  "elige tus modelos en ⚙ Ajustes (no encuentro: {m})": "请在 ⚙ 设置中选择模型（找不到：{m}）",
  "Empezando…": "正在开始…",
  "Listo: {a} → {b} artistas": "完成：{a} → {b} 位画师",
- "Artistas Kromoss": "Kromoss 画师"
+ "Artistas Kromoss": "Kromoss 画师",
+ "portada y ejemplos toman uno al azar": "封面和示例随机取一个",
+ "Escribe un prompt nuevo…": "输入新的提示词…",
+ "＋ Agregar": "＋ 添加",
+ "{n} prompts": "{n} 条提示词",
+ "Quitar": "移除"
 }
