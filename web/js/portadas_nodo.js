@@ -436,8 +436,16 @@ function setup(node) {
     const timer = setInterval(() => {
         if (!node.graph) { clearInterval(timer); hidePrev(); return; }
         // cada ~16 s se redibuja aunque no cambie el texto, para que salgan las portadas nuevas
-        render(++ticks % 20 === 0); drawRandom();
+        render(++ticks % 20 === 0); drawRandom(); azarLabels();
     }, 800);
+    // textos del interruptor "al_azar" en el idioma de ComfyUI (no pasan por nodeDefs)
+    function azarLabels() {
+        const w = azarW(); if (!w?.options) return;
+        const on = t("azar_on"), off = t("azar_off");
+        if (w.options.on !== on) w.options.on = on;
+        if (w.options.off !== off) w.options.off = off;
+    }
+    azarLabels();
     render(true);
 }
 

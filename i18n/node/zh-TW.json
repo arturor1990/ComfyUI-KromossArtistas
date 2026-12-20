@@ -33,5 +33,7 @@
  "m_none": "🎨 提示詞中找不到 Kromoss 的 @artist",
  "m_last": " (最後一張圖)",
  "m_cover": "🎨 @{name} 的封面{tag}",
- "m_ex": "🎨 @{name} 的範例{tag}"
+ "m_ex": "🎨 @{name} 的範例{tag}",
+ "azar_on": "是：每次執行換一個",
+ "azar_off": "否：使用清單"
 }

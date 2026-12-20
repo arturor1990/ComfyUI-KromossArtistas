@@ -33,5 +33,7 @@
  "m_none": "🎨 No Kromoss @artists found in the prompts",
  "m_last": " (last image)",
  "m_cover": "🎨 Cover of @{name}{tag}",
- "m_ex": "🎨 Example of @{name}{tag}"
+ "m_ex": "🎨 Example of @{name}{tag}",
+ "azar_on": "yes: a different one each run",
+ "azar_off": "no: use the list"
 }

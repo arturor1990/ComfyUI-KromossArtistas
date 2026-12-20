@@ -6,6 +6,8 @@ import { app } from "../../../scripts/app.js";
 const D = {
     "en": {
         "title": "Kromoss Artists",
+        "azar_on": "yes: a different one each run",
+        "azar_off": "no: use the list",
         "node_name": "🎨 Kromoss Artists (covers)",
         "pk_found": "{n} found",
         "pk_imgs": "{c} imgs",
@@ -43,6 +45,8 @@ const D = {
     },
     "es": {
         "title": "Artistas Kromoss",
+        "azar_on": "sí: uno distinto cada ejecución",
+        "azar_off": "no: usa la lista",
         "node_name": "🎨 Artistas Kromoss (portadas)",
         "pk_found": "{n} encontrados",
         "pk_imgs": "{c} imgs",

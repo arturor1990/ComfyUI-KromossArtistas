@@ -33,5 +33,7 @@
  "m_none": "🎨 No encuentro @artistas de Kromoss en los prompts",
  "m_last": " (última imagen)",
  "m_cover": "🎨 Portada de @{name}{tag}",
- "m_ex": "🎨 Ejemplo de @{name}{tag}"
+ "m_ex": "🎨 Ejemplo de @{name}{tag}",
+ "azar_on": "sí: uno distinto cada ejecución",
+ "azar_off": "no: usa la lista"
 }

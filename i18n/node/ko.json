@@ -33,5 +33,7 @@
  "m_none": "🎨 프롬프트에서 Kromoss @아티스트를 찾지 못했습니다",
  "m_last": " (마지막 이미지)",
  "m_cover": "🎨 @{name} 커버{tag}",
- "m_ex": "🎨 @{name} 예시{tag}"
+ "m_ex": "🎨 @{name} 예시{tag}",
+ "azar_on": "예: 실행마다 다른 아티스트",
+ "azar_off": "아니요: 목록 사용"
 }
