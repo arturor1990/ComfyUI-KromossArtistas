@@ -57,6 +57,9 @@ prompt ─►        │            └─clip──► CLIP Text Encode (negati
 
 Leave the list empty to use only the `@artist` you write in the prompt.
 
+A ready-to-use workflow (plain ComfyUI nodes, turbo LoRA, optional LoRA loader) is in
+[`example_workflows/`](example_workflows/); it also shows up in ComfyUI's template browser.
+
 ## Files it writes
 
 - `output/kromoss_artistas/` covers and `output/kromoss_artistas/ex/` examples
@@ -113,6 +116,8 @@ git clone https://github.com/arturor1990/ComfyUI-KromossArtistas
 ```
 
 Reinicia ComfyUI, abre `http://<tu-comfy>/artistas` y elige tus modelos en **⚙ Ajustes** (UNET, text encoder, VAE y, si quieres, el LoRA turbo).
+
+En [`example_workflows/`](example_workflows/) hay un flujo listo (nodos normales de ComfyUI, LoRA turbo y cargador de LoRA opcional); también aparece en las plantillas de ComfyUI.
 
 ### Licencia
 
