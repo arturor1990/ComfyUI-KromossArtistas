@@ -1,0 +1,51 @@
+{
+  "KromossArtistasLista": {
+    "display_name": "🎨 فنانو Kromoss (الأغلفة)",
+    "description": "فنانو Kromoss مع أغلفة: يطبّق أسلوب الفنان ويكتب @artist في الموجّه (لكي تحتفظ به وصفات LoRA Manager).",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "Text encoder الخاص بـ MOSS (مثلًا من محمّل LoRA). صِل مخرج clip لهذه العقدة بالموجّه الإيجابي والسلبي."
+      },
+      "texto": {
+        "name": "النص",
+        "tooltip": "الموجّه الإيجابي (نص)."
+      },
+      "artistas": {
+        "name": "الفنانون",
+        "tooltip": "@artist مفصولة بفواصل؛ قوة لكل فنان: @artist:1.2. ~@artist = معطّل. يعمل أيضًا @artist المكتوب داخل الموجّه."
+      },
+      "al_azar": {
+        "name": "عشوائي",
+        "tooltip": "اختيار فنان عشوائي في كل تشغيل، مما تعرضه تصفية صفحة /artistas."
+      },
+      "lista": {
+        "name": "الجدول",
+        "tooltip": "جدول الفنانين المستخدم."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "clip"
+      },
+      "1": {
+        "name": "النص"
+      },
+      "2": {
+        "name": "الفنانون"
+      }
+    }
+  },
+  "KromossArtistasGuardar": {
+    "display_name": "🎨 فنانو Kromoss · حفظ الغلاف",
+    "description": "يحفظ الأغلفة/الأمثلة التي تولّدها صفحة /artistas (يُستخدم عندما لا يكون LoRA Manager مثبّتًا).",
+    "inputs": {
+      "images": {
+        "name": "الصور"
+      },
+      "filename_prefix": {
+        "name": "filename_prefix"
+      }
+    }
+  }
+}

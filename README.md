@@ -25,7 +25,8 @@ A LoRA-Manager-style browser for the **Kromoss artist embeddings**, plus a node 
   - writes `@artist` at the start of the prompt, so the artist is saved with the image/recipe (e.g. LoRA Manager recipes);
   - `@artist` / `by artist` written directly in the prompt also works.
 - **Right-click on an image** → save it as the cover or an example of the artist used.
-- English and Spanish (follows the ComfyUI language; can be changed in the browser ⚙ Settings).
+- 11 languages: English, Español, Deutsch, Français, Русский, 日本語, 한국어, 简体中文, 繁體中文, العربية, עברית
+  (follows the ComfyUI language; can be changed in the browser ⚙ Settings).
 
 ## Requirements
 
@@ -97,7 +98,8 @@ Un explorador tipo LoRA Manager para los **embeddings de artistas de Kromoss**, 
   - pone `@artista` al principio del prompt, así el artista queda guardado con la imagen/receta (por ejemplo, recetas de LoRA Manager);
   - también sirve escribir `@artista` / `by artista` directamente en el prompt.
 - **Clic derecho en una imagen** → guardarla como portada o ejemplo del artista usado.
-- Inglés y español (sigue el idioma de ComfyUI; se cambia en ⚙ Ajustes del explorador).
+- 11 idiomas: English, Español, Deutsch, Français, Русский, 日本語, 한국어, 简体中文, 繁體中文, العربية, עברית
+  (sigue el idioma de ComfyUI; se cambia en ⚙ Ajustes del explorador).
 
 ### Requisitos
 

@@ -1,0 +1,51 @@
+{
+  "KromossArtistasLista": {
+    "display_name": "🎨 Kromoss-Künstler (Cover)",
+    "description": "Kromoss-Künstler mit Covern: wendet den Künstlerstil an und schreibt @artist in den Prompt (damit LoRA-Manager-Rezepte ihn behalten).",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "Der MOSS-Text-Encoder (z. B. vom LoRA-Loader). Verbinde den clip-Ausgang dieses Knotens mit dem positiven und negativen Prompt."
+      },
+      "texto": {
+        "name": "Text",
+        "tooltip": "Der positive Prompt (Text)."
+      },
+      "artistas": {
+        "name": "Künstler",
+        "tooltip": "@artist durch Kommas getrennt; Stärke pro Künstler: @artist:1.2. ~@artist = deaktiviert. @artist direkt im Prompt funktioniert auch."
+      },
+      "al_azar": {
+        "name": "Zufall",
+        "tooltip": "Bei jedem Durchlauf einen zufälligen Künstler wählen, aus dem, was der Filter der Seite /artistas zeigt."
+      },
+      "lista": {
+        "name": "Tabelle",
+        "tooltip": "Zu verwendende Künstlertabelle."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "clip"
+      },
+      "1": {
+        "name": "Text"
+      },
+      "2": {
+        "name": "Künstler"
+      }
+    }
+  },
+  "KromossArtistasGuardar": {
+    "display_name": "🎨 Kromoss-Künstler · Cover speichern",
+    "description": "Speichert die von der Seite /artistas generierten Cover/Beispiele (wird verwendet, wenn LoRA Manager nicht installiert ist).",
+    "inputs": {
+      "images": {
+        "name": "Bilder"
+      },
+      "filename_prefix": {
+        "name": "Dateinamen-Präfix"
+      }
+    }
+  }
+}

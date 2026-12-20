@@ -1,0 +1,51 @@
+{
+  "KromossArtistasLista": {
+    "display_name": "🎨 Kromoss アーティスト（カバー）",
+    "description": "カバー付きの Kromoss アーティスト：アーティストのスタイルを適用し、プロンプトに @artist を書き込みます（LoRA Manager のレシピにも残ります）。",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "MOSS のテキストエンコーダー（例：LoRA ローダーから）。このノードの clip 出力をポジティブとネガティブのプロンプトに接続してください。"
+      },
+      "texto": {
+        "name": "テキスト",
+        "tooltip": "ポジティブプロンプト（テキスト）。"
+      },
+      "artistas": {
+        "name": "アーティスト",
+        "tooltip": "@artist をカンマ区切りで。アーティストごとの強度：@artist:1.2。~@artist = 無効。プロンプト内に書いた @artist も使えます。"
+      },
+      "al_azar": {
+        "name": "ランダム",
+        "tooltip": "実行ごとに、/artistas ページのフィルターで表示されているアーティストからランダムに選びます。"
+      },
+      "lista": {
+        "name": "テーブル",
+        "tooltip": "使用するアーティストテーブル。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "clip"
+      },
+      "1": {
+        "name": "テキスト"
+      },
+      "2": {
+        "name": "アーティスト"
+      }
+    }
+  },
+  "KromossArtistasGuardar": {
+    "display_name": "🎨 Kromoss アーティスト · カバーを保存",
+    "description": "/artistas ページで生成したカバー／サンプルを保存します（LoRA Manager がインストールされていない場合に使用）。",
+    "inputs": {
+      "images": {
+        "name": "画像"
+      },
+      "filename_prefix": {
+        "name": "ファイル名プレフィックス"
+      }
+    }
+  }
+}

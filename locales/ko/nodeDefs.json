@@ -1,0 +1,51 @@
+{
+  "KromossArtistasLista": {
+    "display_name": "🎨 Kromoss 아티스트 (커버)",
+    "description": "커버가 있는 Kromoss 아티스트: 아티스트 스타일을 적용하고 프롬프트에 @artist 를 기록합니다 (LoRA Manager 레시피에도 남습니다).",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "MOSS 텍스트 인코더 (예: LoRA 로더에서). 이 노드의 clip 출력을 포지티브와 네거티브 프롬프트에 연결하세요."
+      },
+      "texto": {
+        "name": "텍스트",
+        "tooltip": "포지티브 프롬프트 (텍스트)."
+      },
+      "artistas": {
+        "name": "아티스트",
+        "tooltip": "@artist 를 쉼표로 구분. 아티스트별 강도: @artist:1.2. ~@artist = 비활성. 프롬프트 안에 쓴 @artist 도 작동합니다."
+      },
+      "al_azar": {
+        "name": "무작위",
+        "tooltip": "실행할 때마다 /artistas 페이지의 필터에 표시된 아티스트 중에서 무작위로 고릅니다."
+      },
+      "lista": {
+        "name": "테이블",
+        "tooltip": "사용할 아티스트 테이블."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "clip"
+      },
+      "1": {
+        "name": "텍스트"
+      },
+      "2": {
+        "name": "아티스트"
+      }
+    }
+  },
+  "KromossArtistasGuardar": {
+    "display_name": "🎨 Kromoss 아티스트 · 커버 저장",
+    "description": "/artistas 페이지에서 생성한 커버/예시를 저장합니다 (LoRA Manager 가 설치되지 않은 경우 사용).",
+    "inputs": {
+      "images": {
+        "name": "이미지"
+      },
+      "filename_prefix": {
+        "name": "파일 이름 접두사"
+      }
+    }
+  }
+}

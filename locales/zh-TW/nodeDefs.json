@@ -1,0 +1,51 @@
+{
+  "KromossArtistasLista": {
+    "display_name": "🎨 Kromoss 繪師（封面）",
+    "description": "附封面的 Kromoss 繪師：套用繪師風格，並在提示詞中寫入 @artist（讓 LoRA Manager 的配方能保留它）。",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "MOSS 的 Text encoder（例如來自 LoRA 載入器）。將此節點的 clip 輸出接到正面與負面提示詞。"
+      },
+      "texto": {
+        "name": "文字",
+        "tooltip": "正面提示詞（文字）。"
+      },
+      "artistas": {
+        "name": "繪師",
+        "tooltip": "以逗號分隔的 @artist；個別強度：@artist:1.2。~@artist = 停用。寫在提示詞中的 @artist 也有效。"
+      },
+      "al_azar": {
+        "name": "隨機",
+        "tooltip": "每次執行時隨機挑選一位繪師，範圍為 /artistas 頁面篩選後顯示的繪師。"
+      },
+      "lista": {
+        "name": "表格",
+        "tooltip": "要使用的繪師表格。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "clip"
+      },
+      "1": {
+        "name": "文字"
+      },
+      "2": {
+        "name": "繪師"
+      }
+    }
+  },
+  "KromossArtistasGuardar": {
+    "display_name": "🎨 Kromoss 繪師 · 儲存封面",
+    "description": "儲存 /artistas 頁面產生的封面／範例（未安裝 LoRA Manager 時使用）。",
+    "inputs": {
+      "images": {
+        "name": "圖片"
+      },
+      "filename_prefix": {
+        "name": "filename_prefix"
+      }
+    }
+  }
+}

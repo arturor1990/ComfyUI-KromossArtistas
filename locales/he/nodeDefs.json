@@ -1,0 +1,51 @@
+{
+  "KromossArtistasLista": {
+    "display_name": "🎨 אמני Kromoss (כריכות)",
+    "description": "אמני Kromoss עם כריכות: מחיל את סגנון האמן וכותב @artist בפרומפט (כדי שמתכוני LoRA Manager ישמרו אותו).",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "ה-Text encoder של MOSS (למשל מטוען ה-LoRA). חברו את פלט ה-clip של הצומת הזה לפרומפט החיובי ולשלילי."
+      },
+      "texto": {
+        "name": "טקסט",
+        "tooltip": "הפרומפט החיובי (טקסט)."
+      },
+      "artistas": {
+        "name": "אמנים",
+        "tooltip": "@artist מופרדים בפסיקים; עוצמה לכל אמן: @artist:1.2. ~@artist = מושבת. גם @artist שנכתב בתוך הפרומפט עובד."
+      },
+      "al_azar": {
+        "name": "אקראי",
+        "tooltip": "בחירת אמן אקראי בכל הרצה, מתוך מה שמציג המסנן של הדף /artistas."
+      },
+      "lista": {
+        "name": "טבלה",
+        "tooltip": "טבלת האמנים לשימוש."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "clip"
+      },
+      "1": {
+        "name": "טקסט"
+      },
+      "2": {
+        "name": "אמנים"
+      }
+    }
+  },
+  "KromossArtistasGuardar": {
+    "display_name": "🎨 אמני Kromoss · שמירת כריכה",
+    "description": "שומר את הכריכות/הדוגמאות שנוצרו בדף /artistas (בשימוש כש-LoRA Manager לא מותקן).",
+    "inputs": {
+      "images": {
+        "name": "תמונות"
+      },
+      "filename_prefix": {
+        "name": "filename_prefix"
+      }
+    }
+  }
+}

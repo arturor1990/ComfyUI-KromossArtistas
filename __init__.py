@@ -406,6 +406,17 @@ async def _page(request):
     return web.FileResponse(HERE / "page" / "index.html", headers={"Cache-Control": "no-cache"})
 
 
+@routes.get("/artistas/i18n/{kind}/{lang}.json")
+async def _i18n(request):
+    kind, lang = request.match_info["kind"], request.match_info["lang"]
+    if kind not in ("page", "node") or not re.fullmatch(r"[a-z]{2}(-[A-Z]{2})?", lang):
+        raise web.HTTPNotFound()
+    p = HERE / "i18n" / kind / f"{lang}.json"
+    if not p.is_file():
+        raise web.HTTPNotFound()
+    return web.FileResponse(p, headers={"Cache-Control": "no-cache", "Content-Type": "application/json; charset=utf-8"})
+
+
 @routes.get("/artistas/api/artists")
 async def _artists(request):
     meta, artists = _vocab()
