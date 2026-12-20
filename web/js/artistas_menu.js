@@ -147,8 +147,8 @@ async function saveAs(name, img, as) {
 }
 
 function toast(detail, severity) {
-    const t = app.extensionManager?.toast;
-    if (t?.add) t.add({ severity, summary: t("title"), detail, life: 3500 });
+    const tb = app.extensionManager?.toast;
+    if (tb?.add) tb.add({ severity, summary: t("title"), detail, life: 3500 });
     else alert(detail);
 }
 

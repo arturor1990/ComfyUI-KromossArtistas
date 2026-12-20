@@ -10,8 +10,8 @@ window.__kromossLastRandom = lastRandom;
 const openExplorer = (name) => window.open("/artistas" + (name ? "?a=" + encodeURIComponent(name) : ""), "_blank");
 
 function toast(detail, severity = "info") {
-    const t = app.extensionManager?.toast;
-    if (t?.add) t.add({ severity, summary: t("title"), detail, life: 3500 });
+    const tb = app.extensionManager?.toast;
+    if (tb?.add) tb.add({ severity, summary: t("title"), detail, life: 3500 });
     else console.log("[Kromoss Artists]", detail);
 }
 
@@ -234,8 +234,8 @@ function attachPicker(node, tw, ta, setText) {
         const el = box?.querySelector(`.kpick-it[data-i="${sel}"]`); el?.scrollIntoView({ block: "nearest" });
     }
     async function buscar() {
-        const t = token();
-        if (!t || (!t.q.trim() && !/@\s*$/.test(ta.value.slice(t.a, ta.selectionStart)))) return cerrar();
+        const tk = token();
+        if (!tk || (!tk.q.trim() && !/@\s*$/.test(ta.value.slice(tk.a, ta.selectionStart)))) return cerrar();
         const modo = node.widgets?.find((w) => w.name === "lista")?.value || "Kromoss";
         let base = modo === "MOSS-TARD" ? [] : await kromossList();
         if (modo !== "Kromoss") {
@@ -243,7 +243,7 @@ function attachPicker(node, tw, ta, setText) {
             base = base.concat((await mossTardList()).filter((a) => !vistos.has(a.k)));
         }
         if (document.activeElement !== ta) return cerrar();
-        tok = t; items = rank(base, t.q); sel = 0;
+        tok = tk; items = rank(base, tk.q); sel = 0;
         if (!items.length) return cerrar();
         if (!box) {
             box = document.createElement("div"); box.className = "kpick";
