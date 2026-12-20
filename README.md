@@ -1,126 +1,160 @@
 # 🎨 Kromoss Artists for ComfyUI
 
-*[Español abajo](#español)*
+A visual browser for the **Kromoss artist embeddings**, plus a node that applies them, with a cover image for every artist.
+Pick an artist by how their style looks, not by guessing names.
 
-A LoRA-Manager-style browser for the **Kromoss artist embeddings**, plus a node that applies them with covers.
+![Artist browser](docs/browser.png)
 
-> **All the credit for the artist embeddings goes to [lodestones](https://huggingface.co/lodestones).**
-> The embeddings, the training and the official ComfyUI node are their work:
-> **[lodestones/kromoss-artist-embeddings](https://huggingface.co/lodestones/kromoss-artist-embeddings)** (CC BY-NC 4.0, non-commercial)
-> for the **[Kromoss](https://huggingface.co/lodestones/Kromoss)** model (Apache 2.0).
-> This repository contains **none** of their files or code: it is only a browser and helper node built on top of their official node.
-> Please support and follow lodestones.
-
-## What it does
-
-- **Artist browser** at `http://<your-comfy>/artistas` (also a 🎨 button in the ComfyUI top bar):
-  - grid of every artist in the table, search, filters (with/without cover, favorites, categories, popularity), presets;
-  - one cover per artist plus examples, generated in your ComfyUI queue (**⚡ Generate**, **⚡ Generate missing**, your own prompt);
-  - favorites and categories (furry, anime, …), random artist, copy `@name`, **➜ Send to workflow**;
-  - **⟳ Update list**: downloads the latest artist table from Hugging Face (it grows every day).
-- **Node "🎨 Kromoss Artists (covers)"**:
-  - list of artists with their covers, on/off checkbox and strength per artist (`@artist:1.2`);
-  - search box with thumbnails (type part of a name);
-  - **random** mode: a different artist on every run, taken from the current filter of the browser;
-  - writes `@artist` at the start of the prompt, so the artist is saved with the image/recipe (e.g. LoRA Manager recipes);
-  - `@artist` / `by artist` written directly in the prompt also works.
-- **Right-click on an image** → save it as the cover or an example of the artist used.
-- 11 languages: English, Español, Deutsch, Français, Русский, 日本語, 한국어, 简体中文, 繁體中文, العربية, עברית
-  (follows the ComfyUI language; can be changed in the browser ⚙ Settings).
-
-## Requirements
-
-1. **ComfyUI** with the **Kromoss** model (MOSS Image) working.
-2. The official node by lodestones, **`kromoss_artist_embeddings`**: copy the folder `comfyui/kromoss_artist_embeddings` of
-   [lodestones/kromoss-artist-embeddings](https://huggingface.co/lodestones/kromoss-artist-embeddings) into `ComfyUI/custom_nodes/` (or unzip `kromoss_artist_embeddings.zip` there).
-3. The artist table **`artist_embeddings_nolora.safetensors`** in `ComfyUI/models/embeddings/`.
-   You can download it from the same Hugging Face repo, or just open `/artistas` and press **⬇ Download it from Hugging Face**.
-4. Optional: [ComfyUI-Lora-Manager](https://github.com/willmiao/ComfyUI-Lora-Manager). If it is installed its save node is used; otherwise this package's own save node is used.
-
-## Install
-
-```
-cd ComfyUI/custom_nodes
-git clone https://github.com/arturor1990/ComfyUI-KromossArtistas
-```
-
-Restart ComfyUI, then open `http://<your-comfy>/artistas` and choose your models in **⚙ Settings** (UNET, text encoder, VAE, optional turbo LoRA).
-
-## Using the node
-
-Put **🎨 Kromoss Artists (covers)** between your CLIP/LoRA loader and the text encoders:
-
-```
-CLIP ──► [🎨 Kromoss Artists] ──clip──► CLIP Text Encode (positive)
-prompt ─►        │            └─clip──► CLIP Text Encode (negative)
-                 └──text──► positive text
-```
-
-Leave the list empty to use only the `@artist` you write in the prompt.
-
-A ready-to-use workflow (plain ComfyUI nodes, turbo LoRA, optional LoRA loader) is in
-[`example_workflows/`](example_workflows/); it also shows up in ComfyUI's template browser.
-
-## Files it writes
-
-- `output/kromoss_artistas/` covers and `output/kromoss_artistas/ex/` examples
-- `user/kromoss_artistas.json` favorites, categories, presets, settings and the random filter
-- `user/kromoss_artistas_prompts.json` the prompt used for each image
-
-## License
-
-The code in this repository is MIT. The Kromoss artist embeddings and the official node are © lodestones, CC BY-NC 4.0: **no commercial use**, and give them credit.
+> ## Credits
+>
+> **The artist list and the artist embeddings are the work of [lodestones](https://huggingface.co/lodestones).**
+> lodestones built the artist table (thousands of artists, and it keeps growing), trained the embeddings and wrote the official ComfyUI node:
+> **[lodestones/kromoss-artist-embeddings](https://huggingface.co/lodestones/kromoss-artist-embeddings)** (CC BY-NC 4.0, non-commercial),
+> for the **[Kromoss](https://huggingface.co/lodestones/Kromoss)** model (Apache 2.0), also by lodestones.
+>
+> This repository contains **none** of their files or code. It is only a browser and a helper node that use their official node.
+> The real work is theirs, so please follow and support lodestones.
+>
+> The browser is inspired by **[ComfyUI-Lora-Manager](https://github.com/willmiao/ComfyUI-Lora-Manager)** by willmiao,
+> and works together with it when it is installed (see [LoRA Manager](#lora-manager-optional)).
 
 ---
 
-## Español
+## What it does
 
-Un explorador tipo LoRA Manager para los **embeddings de artistas de Kromoss**, más un nodo que los aplica con portadas.
+### Artist browser (`/artistas`)
 
-> **Todo el crédito de los embeddings de artistas es de [lodestones](https://huggingface.co/lodestones).**
-> Los embeddings, el entrenamiento y el nodo oficial de ComfyUI son trabajo suyo:
-> **[lodestones/kromoss-artist-embeddings](https://huggingface.co/lodestones/kromoss-artist-embeddings)** (CC BY-NC 4.0, sin uso comercial)
-> para el modelo **[Kromoss](https://huggingface.co/lodestones/Kromoss)** (Apache 2.0).
-> Este repositorio **no** incluye ninguno de sus archivos ni su código: solo es un explorador y un nodo de ayuda que usa su nodo oficial.
-> Apoya y sigue a lodestones.
+- A grid of every artist in the table, with search, sorting (most popular, A → Z, recently generated, random) and filters
+  (with or without a cover, favorites, categories, popularity). Filters can be saved as presets.
+- One **cover** per artist plus **examples**, generated in your own ComfyUI queue:
+  **⚡ Regenerate** for one artist, **⚡ Generate missing** for many, or **Own prompt** to try your own text.
+- Favorites, categories (furry, anime, realistic…), a random artist button, **Copy** `@name` and **➜ Send to workflow**.
+- **⟳ Update list** downloads the latest artist table from lodestones' Hugging Face repo.
 
-### Qué hace
+![Artist view](docs/artist.png)
 
-- **Explorador de artistas** en `http://<tu-comfy>/artistas` (también un botón 🎨 en la barra de ComfyUI):
-  - cuadrícula con todos los artistas de la tabla, buscador, filtros (con/sin portada, favoritos, categorías, popularidad) y preajustes;
-  - una portada por artista más ejemplos, generados en tu cola de ComfyUI (**⚡ Generar**, **⚡ Generar pendientes**, prompt propio);
-  - favoritos y categorías (furry, anime…), artista al azar, copiar `@nombre`, **➜ Enviar al flujo**;
-  - **⟳ Actualizar lista**: baja la última tabla de artistas de Hugging Face (crece cada día).
-- **Nodo "🎨 Artistas Kromoss (portadas)"**:
-  - lista de artistas con su portada, casilla para activar/desactivar y fuerza por artista (`@artista:1.2`);
-  - buscador con miniaturas (escribe parte del nombre);
-  - modo **al azar**: un artista distinto en cada ejecución, del filtro que tengas en el explorador;
-  - pone `@artista` al principio del prompt, así el artista queda guardado con la imagen/receta (por ejemplo, recetas de LoRA Manager);
-  - también sirve escribir `@artista` / `by artista` directamente en el prompt.
-- **Clic derecho en una imagen** → guardarla como portada o ejemplo del artista usado.
-- 11 idiomas: English, Español, Deutsch, Français, Русский, 日本語, 한국어, 简体中文, 繁體中文, العربية, עברית
-  (sigue el idioma de ComfyUI; se cambia en ⚙ Ajustes del explorador).
+### Node: 🎨 Kromoss Artists (covers)
 
-### Requisitos
+![Node](docs/node.png)
 
-1. **ComfyUI** con el modelo **Kromoss** (MOSS Image) funcionando.
-2. El nodo oficial de lodestones, **`kromoss_artist_embeddings`**: copia la carpeta `comfyui/kromoss_artist_embeddings` de
-   [lodestones/kromoss-artist-embeddings](https://huggingface.co/lodestones/kromoss-artist-embeddings) a `ComfyUI/custom_nodes/` (o descomprime ahí `kromoss_artist_embeddings.zip`).
-3. La tabla de artistas **`artist_embeddings_nolora.safetensors`** en `ComfyUI/models/embeddings/`.
-   Puedes bajarla del mismo repo de Hugging Face, o abrir `/artistas` y pulsar **⬇ Bajarla de Hugging Face**.
-4. Opcional: [ComfyUI-Lora-Manager](https://github.com/willmiao/ComfyUI-Lora-Manager). Si está instalado se usa su nodo de guardado; si no, el de este paquete.
+- A list of artists, each with its cover, an on/off checkbox and its own strength (`@artist:1.2`).
+  A `~` in front of a name turns it off without deleting it.
+- Type part of a name in the box and a **search with thumbnails** opens. Use the arrow keys and Enter or Tab to pick one.
+- **random**: a different artist on every run, taken from the filter you have in the browser.
+- The node writes `@artist` at the start of the prompt, so the artist is saved with the image
+  (and with LoRA Manager recipes).
+- `@artist` or `by artist` written directly in your prompt also works.
+- **🌐 Browser** opens the web browser; the 🔍 on a row opens that artist in it.
+- **Right-click a generated image** to save it as the cover or as an example of the artist used.
 
-### Instalación
+![Search with thumbnails](docs/picker.png)
+
+### 11 languages
+
+English, Español, Deutsch, Français, Русский, 日本語, 한국어, 简体中文, 繁體中文, العربية, עברית.
+The node follows the ComfyUI language. The browser follows it too, and you can change it in **⚙ Settings**.
+
+---
+
+## Installation
+
+### 1. The Kromoss model
+
+You need **[Kromoss](https://huggingface.co/lodestones/Kromoss)** working in ComfyUI. From that repo:
+
+| File | Folder |
+|---|---|
+| `diffusion_models/kromoss_int8_convrot_OPD-priming.safetensors` | `ComfyUI/models/diffusion_models/` |
+| `text_encoders/qwen3.5_9b_bf16.safetensors` | `ComfyUI/models/text_encoders/` |
+| `vae/flux2-vae_small.safetensors` | `ComfyUI/models/vae/` |
+| `8-steps-dmd2-lora.safetensors` (optional turbo, 8 steps) | `ComfyUI/models/loras/` |
+
+### 2. lodestones' official node
+
+From **[lodestones/kromoss-artist-embeddings](https://huggingface.co/lodestones/kromoss-artist-embeddings)**,
+copy the folder `comfyui/kromoss_artist_embeddings` into `ComfyUI/custom_nodes/`
+(or unzip `kromoss_artist_embeddings.zip` there).
+
+### 3. This node
 
 ```
 cd ComfyUI/custom_nodes
 git clone https://github.com/arturor1990/ComfyUI-KromossArtistas
 ```
 
-Reinicia ComfyUI, abre `http://<tu-comfy>/artistas` y elige tus modelos en **⚙ Ajustes** (UNET, text encoder, VAE y, si quieres, el LoRA turbo).
+There are no extra Python requirements.
 
-En [`example_workflows/`](example_workflows/) hay un flujo listo (nodos normales de ComfyUI, LoRA turbo y cargador de LoRA opcional); también aparece en las plantillas de ComfyUI.
+### 4. The artist table
 
-### Licencia
+The table `artist_embeddings_nolora.safetensors` goes in `ComfyUI/models/embeddings/`.
+You can download it from [lodestones/kromoss-artist-embeddings](https://huggingface.co/lodestones/kromoss-artist-embeddings),
+or open the browser after restarting: if the table is missing it shows a **⬇ Download it from Hugging Face** button.
 
-El código de este repositorio es MIT. Los embeddings de artistas de Kromoss y el nodo oficial son © lodestones, CC BY-NC 4.0: **sin uso comercial** y dando crédito.
+Restart ComfyUI.
+
+---
+
+## Configuration
+
+Open the browser at `http://127.0.0.1:8188/artistas` (or with the 🎨 button in the ComfyUI top bar, or from **Extensions** in the menu)
+and press **⚙ Settings**. These settings are only used to generate covers and examples; your own workflows are not affected.
+
+| Setting | What it is |
+|---|---|
+| **Prompts** | The prompts used for covers and examples. Add, edit or remove them in the list. Each image takes one at random, with a random seed. Covers only use prompts with a single character. |
+| **Examples per click** | How many images **Generate examples** makes. |
+| **Negative** | Negative prompt. |
+| **Model (UNET)**, **Text encoder**, **VAE** | Your Kromoss files. If one is not found, the browser asks you to pick it here before generating. |
+| **Turbo LoRA** / **Turbo strength** | Optional 8-step turbo LoRA. Choose "(no turbo)" to not use it, and raise the steps. |
+| **Steps / CFG** | 8 / 1 with the turbo LoRA. |
+| **Width × height** | Size of the covers and examples. |
+| **Embedding strength** | Strength of the artist embedding. |
+| **Max in queue** | How many jobs the browser keeps in the ComfyUI queue at the same time. |
+| **Language** | Language of the browser (Auto follows ComfyUI). |
+
+Then press **⚡ Generate missing** to fill in the covers, or **⚡ Regenerate** on a single artist.
+
+---
+
+## Using the node
+
+Put **🎨 Kromoss Artists (covers)** between your CLIP (or LoRA loader) and the text encoders:
+
+```
+CLIP ──► [🎨 Kromoss Artists] ──clip──► CLIP Text Encode (positive)
+prompt ─►        │             └─clip──► CLIP Text Encode (negative)
+                 └──text──► positive prompt
+```
+
+- Write artists in the **artists** box (`@tom fischbach, @tail-blazer:1.15`) or pick them with the search.
+- Leave the box empty to use only the `@artist` you write in your prompt.
+- The **artists** output gives the `@artist` text that was used, if you want to save or show it.
+
+A ready-to-use workflow is in [`example_workflows/`](example_workflows/). It only uses core ComfyUI nodes
+(turbo LoRA and an optional normal LoRA loader) and also shows up in ComfyUI's **Templates** browser.
+
+---
+
+## LoRA Manager (optional)
+
+If **[ComfyUI-Lora-Manager](https://github.com/willmiao/ComfyUI-Lora-Manager)** by willmiao is installed:
+
+- covers and examples are saved with its **Save Image** node, so they keep the full metadata;
+- LoRA trigger words that start with `@` are protected: the node never mistakes them for an artist;
+- because the node writes `@artist` into the prompt, LoRA Manager recipes keep the artist.
+
+Without LoRA Manager everything still works, using this package's own save node.
+
+---
+
+## Files it writes
+
+- `output/kromoss_artistas/`: covers, and `output/kromoss_artistas/ex/`: examples
+- `user/kromoss_artistas.json`: favorites, categories, presets, settings and the random filter
+- `user/kromoss_artistas_prompts.json`: the prompt used for each image
+
+## License
+
+The code in this repository is MIT.
+The Kromoss artist list, the embeddings and the official node are © lodestones, CC BY-NC 4.0:
+**no commercial use**, and always credit lodestones.

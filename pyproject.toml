@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-kromossartistas"
-description = "LoRA-Manager-style browser and node for the Kromoss artist embeddings by lodestones (covers, search, random, EN/ES)."
+description = "LoRA-Manager-style browser and node for the Kromoss artist embeddings by lodestones (covers, search with thumbnails, random artist, 11 languages)."
 version = "1.0.0"
 license = { file = "LICENSE" }
 dependencies = []
