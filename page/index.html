@@ -40,7 +40,8 @@
   .card:hover .tools button, .tools .favb.on { opacity:1; }
   .tools .favb.on { color:var(--acc); }
   .tools .favb { order:9; } /* la estrella siempre a la derecha, no flotando entre botones ocultos */
-  #lb { position:relative; }
+  /* #lb se queda en position:fixed (el del navegador): con relative el modal salia arriba del todo y se perdia el scroll */
+  html:has(dialog[open]) { overflow:hidden; scrollbar-gutter:stable; } /* la lista de atras no se mueve con una ventana abierta */
   .lbx { position:absolute; top:8px; right:10px; z-index:5; width:32px; height:32px; padding:0; font-size:20px; line-height:1;
          border-radius:50%; background:rgba(0,0,0,.55); border:1px solid var(--line); color:var(--text); cursor:pointer; }
   .lbx:hover { background:#a33; border-color:#a33; color:#fff; }
